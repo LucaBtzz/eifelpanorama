@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Datenschutzerklärung — EifelPanorama</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .page-hero {
+      background: linear-gradient(160deg, #1E2128 0%, #252932 100%);
+      padding: 5rem 1.5rem 4rem;
+      text-align: center;
+    }
+    .page-hero .section-label { color: rgba(255,255,255,0.45); }
+    .page-hero .section-title { color: var(--cream); font-size: clamp(2rem,4vw,3rem); }
+
+    .ds-toc {
+      background: var(--white);
+      border: 1px solid var(--sand);
+      border-radius: 12px;
+      padding: 1.5rem 1.75rem;
+      margin-bottom: 3rem;
+    }
+    .ds-toc p {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--blue-light);
+      margin-bottom: 0.75rem;
+    }
+    .ds-toc ol {
+      padding-left: 1.25rem;
+      margin: 0;
+    }
+    .ds-toc ol li {
+      font-size: 0.88rem;
+      color: var(--stone);
+      line-height: 1.9;
+    }
+    .ds-toc ol li a {
+      color: var(--blue-dark);
+      text-decoration: none;
+    }
+    .ds-toc ol li a:hover { text-decoration: underline; }
+
+    .ds-block {
+      margin-bottom: 3rem;
+      scroll-margin-top: 100px;
+    }
+    .ds-block h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      color: var(--blue-dark);
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--sand);
+    }
+    .ds-block h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 1.25rem 0 0.4rem;
+    }
+    .ds-block p, .ds-block li {
+      font-size: 0.93rem;
+      color: var(--stone);
+      line-height: 1.85;
+    }
+    .ds-block ul, .ds-block ol {
+      padding-left: 1.25rem;
+      margin: 0.5rem 0;
+    }
+    .ds-block li { margin-bottom: 0.2rem; }
+    .ds-block a { color: var(--blue-light); }
+
+    .ds-highlight {
+      background: rgba(15,35,64,0.04);
+      border-left: 3px solid var(--blue-light);
+      border-radius: 0 6px 6px 0;
+      padding: 0.85rem 1.1rem;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+      color: var(--ink);
+      line-height: 1.75;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Ferienwohnung Eifel<em>Panorama</em></a>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="Gallerie.html">Galerie</a></li>
+    <li><a href="umgebung.html">Umgebung</a></li>
+    <li><a href="ueber-uns.html">Über uns</a></li>
+    <li><a href="kontakt.html">Kontakt</a></li>
+    <li><a href="buchung.html" class="nav-cta">Jetzt buchen</a></li>
+  </ul>
+  <button class="hamburger" aria-label="Menü" onclick="document.getElementById('nav-links').classList.toggle('open')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#0F2340" stroke-width="2" stroke-linecap="round" width="24" height="24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+</nav>
+
+<div class="page">
+
+  <div class="page-hero">
+    <div class="container">
+      <span class="section-label">Rechtliches</span>
+      <h1 class="section-title">Datenschutzerklärung</h1>
+    </div>
+  </div>
+
+  <section class="section section--cream">
+    <div class="container" style="max-width:760px;">
+
+      <div class="ds-toc fade-in">
+        <p>Inhalt</p>
+        <ol>
+          <li><a href="#verantwortlicher">Verantwortlicher</a></li>
+          <li><a href="#grundsaetze">Grundsätze der Datenverarbeitung</a></li>
+          <li><a href="#buchungsanfragen">Buchungsanfragen & Kontaktformular</a></li>
+          <li><a href="#vertragsabwicklung">Vertragsabwicklung & Buchungsdaten</a></li>
+          <li><a href="#hosting">Hosting & technischer Betrieb</a></li>
+          <li><a href="#google-fonts">Google Fonts</a></li>
+          <li><a href="#drittanbieter">Drittanbieter-Kalender (Airbnb & Booking.com)</a></li>
+          <li><a href="#cookies">Cookies & lokale Speicherung</a></li>
+          <li><a href="#speicherdauer">Speicherdauer</a></li>
+          <li><a href="#rechte">Ihre Rechte</a></li>
+          <li><a href="#beschwerderecht">Beschwerderecht</a></li>
+          <li><a href="#aktualitaet">Aktualität dieser Erklärung</a></li>
+        </ol>
+      </div>
+
+      <!-- 1 -->
+      <div class="ds-block fade-in" id="verantwortlicher">
+        <h2>1. Verantwortlicher</h2>
+        <p>Verantwortlicher im Sinne der Datenschutz-Grundverordnung (DSGVO) und anderer nationaler Datenschutzgesetze sowie sonstiger datenschutzrechtlicher Bestimmungen ist:</p>
+        <div class="ds-highlight">
+          Manfred &amp; Marita Bungartz<br/>
+          Ferienwohnung EifelPanorama<br/>
+          Krombachweg 10<br/>
+          53949 Dahlem-Berk<br/><br/>
+          Telefon: <a href="tel:+4915158344192">+49 151 583 441 92</a><br/>
+          E-Mail: <a href="mailto:Ferienwohnung-Eifelpanorama@web.de">Ferienwohnung-Eifelpanorama@web.de</a>
+        </div>
+      </div>
+
+      <!-- 2 -->
+      <div class="ds-block fade-in fd1" id="grundsaetze">
+        <h2>2. Grundsätze der Datenverarbeitung</h2>
+        <p>Wir verarbeiten personenbezogene Daten nur, soweit dies zur Bereitstellung einer funktionsfähigen Website sowie unserer Inhalte und Leistungen erforderlich ist. Die Verarbeitung personenbezogener Daten erfolgt regelmäßig nur nach Einwilligung der betroffenen Person. Eine Ausnahme gilt in solchen Fällen, in denen eine vorherige Einholung einer Einwilligung aus tatsächlichen Gründen nicht möglich ist und die Verarbeitung der Daten durch gesetzliche Vorschriften gestattet ist.</p>
+        <p>Rechtsgrundlagen der Datenverarbeitung:</p>
+        <ul>
+          <li><strong>Art. 6 Abs. 1 lit. a DSGVO</strong> — Einwilligung der betroffenen Person</li>
+          <li><strong>Art. 6 Abs. 1 lit. b DSGVO</strong> — Verarbeitung zur Erfüllung eines Vertrags oder vorvertraglicher Maßnahmen</li>
+          <li><strong>Art. 6 Abs. 1 lit. c DSGVO</strong> — Verarbeitung zur Erfüllung einer rechtlichen Verpflichtung</li>
+          <li><strong>Art. 6 Abs. 1 lit. f DSGVO</strong> — Verarbeitung zur Wahrung berechtigter Interessen</li>
+        </ul>
+      </div>
+
+      <!-- 3 -->
+      <div class="ds-block fade-in fd1" id="buchungsanfragen">
+        <h2>3. Buchungsanfragen &amp; Kontaktformular</h2>
+        <p>Wenn Sie über das Buchungsformular auf unserer Website eine Anfrage stellen, erheben wir folgende Daten:</p>
+        <ul>
+          <li>Vorname und Nachname</li>
+          <li>E-Mail-Adresse</li>
+          <li>Telefonnummer (freiwillig)</li>
+          <li>Gewünschter Reisezeitraum (An- und Abreisedatum)</li>
+          <li>Personenanzahl</li>
+          <li>Freitext (Wünsche und Anmerkungen, freiwillig)</li>
+        </ul>
+        <p>Diese Daten werden benötigt, um Ihre Buchungsanfrage zu bearbeiten, die Verfügbarkeit zu prüfen und Ihnen eine persönliche Rückmeldung zu geben.</p>
+        <p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen) sowie Art. 6 Abs. 1 lit. a DSGVO (Einwilligung durch Absenden des Formulars).</p>
+        <p>Die übermittelten Daten werden in einer gesicherten Datenbank gespeichert (siehe Abschnitt 5) und ausschließlich zur Bearbeitung Ihrer Anfrage verwendet. Eine Weitergabe an Dritte findet nicht statt.</p>
+      </div>
+
+      <!-- 4 -->
+      <div class="ds-block fade-in fd2" id="vertragsabwicklung">
+        <h2>4. Vertragsabwicklung &amp; Buchungsdaten</h2>
+        <p>Im Rahmen der Buchungsabwicklung verarbeiten wir folgende Daten:</p>
+        <ul>
+          <li>Persönliche Kontaktdaten (Name, E-Mail, Telefon)</li>
+          <li>Aufenthaltsdaten (Anreise, Abreise, Personenanzahl)</li>
+          <li>Zahlungsinformationen (Gesamtbetrag, Zahlungsstatus)</li>
+          <li>Kommunikation im Zusammenhang mit der Buchung</li>
+        </ul>
+        <p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung).</p>
+        <p>Zur Zahlungsabwicklung teilen wir Ihre Bankverbindung ausschließlich zum Zweck der Überweisung mit. Zahlungsdaten werden nicht dauerhaft auf unseren Systemen gespeichert.</p>
+        <p><strong>Aufbewahrung:</strong> Buchungsunterlagen unterliegen den handels- und steuerrechtlichen Aufbewahrungspflichten (§ 147 AO, § 257 HGB) von bis zu 10 Jahren.</p>
+      </div>
+
+      <!-- 5 -->
+      <div class="ds-block fade-in fd2" id="hosting">
+        <h2>5. Hosting &amp; technischer Betrieb</h2>
+        <h3>Website-Hosting</h3>
+        <p>Diese Website wird statisch gehostet. Beim Abruf unserer Seiten werden vom Webserver automatisch folgende Daten in Server-Logfiles gespeichert:</p>
+        <ul>
+          <li>IP-Adresse des anfragenden Rechners (anonymisiert)</li>
+          <li>Datum und Uhrzeit des Zugriffs</li>
+          <li>Name und URL der abgerufenen Datei</li>
+          <li>Betriebssystem und Browser des Nutzers (User-Agent)</li>
+          <li>HTTP-Statuscode</li>
+        </ul>
+        <p>Diese Daten werden ausschließlich zur Sicherstellung eines störungsfreien Betriebs der Website gespeichert und nicht mit anderen Datenquellen zusammengeführt. <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem sicheren Betrieb).</p>
+
+        <h3>Datenbank (Supabase)</h3>
+        <p>Buchungsanfragen und Buchungsdaten werden in einer Cloud-Datenbank des Anbieters <strong>Supabase, Inc.</strong> (970 Toa Payoh North, #07-04, Singapur 318992) gespeichert. Die Daten werden ausschließlich auf Servern in der Europäischen Union (Region: eu-central-1, Frankfurt) verarbeitet.</p>
+        <p>Supabase ist nach dem EU-U.S. Data Privacy Framework zertifiziert. Es besteht ein Auftragsverarbeitungsvertrag (AVV) gemäß Art. 28 DSGVO. Weitere Informationen: <a href="https://supabase.com/privacy" target="_blank" rel="noopener">supabase.com/privacy</a></p>
+        <p>Die Datenbank ist durch Row-Level-Security (RLS) abgesichert. Öffentlich zugänglich sind ausschließlich belegte Zeiträume (ohne personenbezogene Daten) zur Anzeige der Verfügbarkeit im Kalender. Alle weiteren Buchungsdaten sind ausschließlich für autorisierte Administratoren zugänglich.</p>
+        <p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung) und Art. 28 DSGVO (Auftragsverarbeitung).</p>
+      </div>
+
+      <!-- 6 -->
+      <div class="ds-block fade-in fd3" id="google-fonts">
+        <h2>6. Google Fonts</h2>
+        <p>Diese Website verwendet Schriftarten des Dienstes <strong>Google Fonts</strong> (Google LLC, 1600 Amphitheatre Parkway, Mountain View, CA 94043, USA). Die Schriftarten werden beim Aufruf unserer Seiten direkt vom Google-Server geladen. Dabei wird Ihre IP-Adresse an Google übermittelt.</p>
+        <p>Google LLC ist nach dem EU-U.S. Data Privacy Framework zertifiziert, sodass ein angemessenes Datenschutzniveau gewährleistet ist.</p>
+        <p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer einheitlichen und optimierten Darstellung unserer Website).</p>
+        <p>Wenn Sie die Übertragung Ihrer Daten an Google unterbinden möchten, können Sie in Ihrem Browser die Ladung externer Schriften deaktivieren oder einen entsprechenden Browser-Plugin nutzen. Weitere Informationen: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">policies.google.com/privacy</a></p>
+      </div>
+
+      <!-- 7 -->
+      <div class="ds-block fade-in" id="drittanbieter">
+        <h2>7. Drittanbieter-Kalender (Airbnb &amp; Booking.com)</h2>
+        <p>Zur Vermeidung von Doppelbuchungen wird unser Verfügbarkeitskalender mit den Buchungsplattformen Airbnb und Booking.com synchronisiert. Dabei werden folgende Daten über sogenannte iCal-Feeds ausgetauscht:</p>
+        <ul>
+          <li>Belegte Zeiträume (An- und Abreisedatum)</li>
+          <li>Keine personenbezogenen Daten von Gästen</li>
+        </ul>
+        <p>Beim Laden des öffentlichen Verfügbarkeitskalenders auf unserer Buchungsseite werden die iCal-Feeds von Airbnb und Booking.com über den CORS-Proxy-Dienst <strong>corsproxy.io</strong> abgerufen. Dabei kann Ihre IP-Adresse an diesen Dienst übermittelt werden.</p>
+        <p><strong>Airbnb Ireland UC</strong>, The Watermarque Building, South Lotts Road, Ringsend, Dublin 4, Irland. Datenschutz: <a href="https://www.airbnb.de/help/article/2855" target="_blank" rel="noopener">airbnb.de</a></p>
+        <p><strong>Booking.com B.V.</strong>, Herengracht 597, 1017 CE Amsterdam, Niederlande. Datenschutz: <a href="https://www.booking.com/content/privacy.de.html" target="_blank" rel="noopener">booking.com</a></p>
+        <p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Vermeidung von Doppelbuchungen).</p>
+      </div>
+
+      <!-- 8 -->
+      <div class="ds-block fade-in fd1" id="cookies">
+        <h2>8. Cookies &amp; lokale Speicherung</h2>
+        <p>Unsere Website verwendet keine Tracking-Cookies, Analyse-Cookies oder Marketing-Cookies. Zur Aufrechterhaltung einer Anmeldesitzung im passwortgeschützten Administrationsbereich werden technisch notwendige Session-Daten im Browser gespeichert (localStorage/sessionStorage). Diese Daten verlassen Ihren Browser nicht und enthalten keine personenbezogenen Gästedaten.</p>
+        <p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse am sicheren Betrieb des Administrationsbereichs). Eine Einwilligung nach § 25 TTDSG ist nicht erforderlich, da es sich ausschließlich um technisch notwendige Speicherung handelt.</p>
+      </div>
+
+      <!-- 9 -->
+      <div class="ds-block fade-in fd2" id="speicherdauer">
+        <h2>9. Speicherdauer</h2>
+        <p>Wir speichern personenbezogene Daten nur so lange, wie es für den jeweiligen Zweck erforderlich ist:</p>
+        <ul>
+          <li><strong>Buchungsanfragen ohne Vertragsschluss:</strong> 6 Monate nach letztem Kontakt</li>
+          <li><strong>Bestätigte Buchungen:</strong> 10 Jahre gemäß steuerrechtlicher Aufbewahrungspflicht (§ 147 AO)</li>
+          <li><strong>Kontaktanfragen:</strong> 3 Jahre nach Abschluss der Korrespondenz</li>
+          <li><strong>Server-Logfiles:</strong> 7 Tage, danach automatische Löschung</li>
+        </ul>
+        <p>Nach Ablauf der jeweiligen Speicherfrist werden die Daten routinemäßig und gemäß den gesetzlichen Vorschriften gelöscht, sofern keine gesetzlichen Aufbewahrungspflichten entgegenstehen.</p>
+      </div>
+
+      <!-- 10 -->
+      <div class="ds-block fade-in fd2" id="rechte">
+        <h2>10. Ihre Rechte</h2>
+        <p>Als betroffene Person haben Sie gegenüber uns folgende Rechte hinsichtlich der Sie betreffenden personenbezogenen Daten:</p>
+        <ul>
+          <li><strong>Auskunftsrecht</strong> (Art. 15 DSGVO) — Sie haben das Recht, Auskunft über die von uns verarbeiteten Daten zu erhalten.</li>
+          <li><strong>Recht auf Berichtigung</strong> (Art. 16 DSGVO) — Sie können die Berichtigung unrichtiger oder unvollständiger Daten verlangen.</li>
+          <li><strong>Recht auf Löschung</strong> (Art. 17 DSGVO) — Sie können die Löschung Ihrer Daten verlangen, sofern keine gesetzlichen Aufbewahrungspflichten entgegenstehen.</li>
+          <li><strong>Recht auf Einschränkung</strong> (Art. 18 DSGVO) — Sie können die Einschränkung der Verarbeitung Ihrer Daten verlangen.</li>
+          <li><strong>Recht auf Datenübertragbarkeit</strong> (Art. 20 DSGVO) — Sie können verlangen, Ihre Daten in einem strukturierten, gängigen Format zu erhalten.</li>
+          <li><strong>Widerspruchsrecht</strong> (Art. 21 DSGVO) — Sie können der Verarbeitung Ihrer Daten auf Basis unserer berechtigten Interessen jederzeit widersprechen.</li>
+          <li><strong>Widerruf der Einwilligung</strong> (Art. 7 Abs. 3 DSGVO) — Sofern die Verarbeitung auf einer Einwilligung beruht, können Sie diese jederzeit mit Wirkung für die Zukunft widerrufen.</li>
+        </ul>
+        <p>Zur Ausübung Ihrer Rechte wenden Sie sich bitte an:</p>
+        <div class="ds-highlight">
+          Manfred &amp; Marita Bungartz<br/>
+          E-Mail: <a href="mailto:Ferienwohnung-Eifelpanorama@web.de">Ferienwohnung-Eifelpanorama@web.de</a><br/>
+          Telefon: <a href="tel:+4915158344192">+49 151 583 441 92</a>
+        </div>
+        <p>Wir bearbeiten Ihre Anfrage unverzüglich, spätestens jedoch innerhalb eines Monats (Art. 12 Abs. 3 DSGVO).</p>
+      </div>
+
+      <!-- 11 -->
+      <div class="ds-block fade-in fd3" id="beschwerderecht">
+        <h2>11. Beschwerderecht bei der Aufsichtsbehörde</h2>
+        <p>Unbeschadet anderweitiger Rechtsbehelfe haben Sie das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde, wenn Sie der Ansicht sind, dass die Verarbeitung der Sie betreffenden personenbezogenen Daten gegen die DSGVO verstößt. Die zuständige Aufsichtsbehörde für das Land Nordrhein-Westfalen ist:</p>
+        <div class="ds-highlight">
+          Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen (LDI NRW)<br/>
+          Kavalleriestraße 2–4<br/>
+          40213 Düsseldorf<br/><br/>
+          Telefon: +49 211 38424-0<br/>
+          E-Mail: <a href="mailto:poststelle@ldi.nrw.de">poststelle@ldi.nrw.de</a><br/>
+          Website: <a href="https://www.ldi.nrw.de" target="_blank" rel="noopener">www.ldi.nrw.de</a>
+        </div>
+      </div>
+
+      <!-- 12 -->
+      <div class="ds-block fade-in" id="aktualitaet">
+        <h2>12. Aktualität dieser Erklärung</h2>
+        <p>Diese Datenschutzerklärung ist aktuell gültig und hat den Stand <strong>Juli 2026</strong>. Durch die Weiterentwicklung unserer Website oder aufgrund geänderter gesetzlicher oder behördlicher Vorgaben kann es notwendig werden, diese Datenschutzerklärung zu ändern. Die jeweils aktuelle Datenschutzerklärung ist stets unter dieser URL abrufbar.</p>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <p class="footer-logo">Eifel<em style="font-style:italic">Panorama</em></p>
+  <ul class="footer-links">
+    <li><a href="Gallerie.html">Galerie</a></li>
+    <li><a href="umgebung.html">Umgebung</a></li>
+    <li><a href="ueber-uns.html">Über uns</a></li>
+    <li><a href="buchung.html">Buchen</a></li>
+    <li><a href="kontakt.html">Kontakt</a></li>
+    <li><a href="impressum.html">Impressum</a></li>
+    <li><a href="datenschutz.html" style="color:rgba(255,255,255,0.8);">Datenschutz</a></li>
+    <li><a href="admin.html" style="opacity:0.4;font-size:0.8em;">Login</a></li>
+  </ul>
+  <div style="position:relative;text-align:center;">
+    <p class="footer-copy" style="margin:0;">© Ferienwohnung EifelPanorama · Manfred & Marita Bungartz</p>
+    <a href="mailto:luca.bungartz@gmail.com" title="luca.bungartz@gmail.com" style="position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:0.75rem;color:rgba(255,255,255,0.35);text-decoration:none;display:flex;align-items:center;gap:0.4rem;transition:color 0.2s;" onmouseover="this.style.color='rgba(255,255,255,0.7)'" onmouseout="this.style.color='rgba(255,255,255,0.35)'">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      Built by Luca Bungartz
+    </a>
+  </div>
+</footer>
+
+<script>
+  const obs = new IntersectionObserver(e => e.forEach(x => { if(x.isIntersecting){x.target.classList.add('visible');obs.unobserve(x.target);} }), {threshold:0.1});
+  document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>

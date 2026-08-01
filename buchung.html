@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jetzt buchen — EifelPanorama</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="shared.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    .page-hero {
+      background: url('Bilder Felix/Bungartz-026-clean.jpg') center/cover no-repeat;
+      padding: 5rem 1.5rem 4rem;
+      text-align: center;
+    }
+    .page-hero .section-label { color: rgba(255,255,255,0.7); text-shadow: 0 1px 6px rgba(0,0,0,0.5); }
+    .page-hero .section-title { color: #fff; font-size: clamp(2.5rem,5vw,4rem); text-shadow: 0 2px 12px rgba(0,0,0,0.6); }
+    .page-hero p { color: rgba(255,255,255,0.9); max-width: 520px; margin: 0 auto; font-weight: 300; text-shadow: 0 1px 8px rgba(0,0,0,0.6); }
+
+    .booking-layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 4rem;
+      align-items: start;
+    }
+
+    .booking-form-card {
+      background: var(--white);
+      border: 1px solid var(--sand);
+      border-radius: 16px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.05);
+    }
+
+    .booking-form-card h2 {
+      font-size: 1.5rem;
+      color: var(--blue-dark);
+      margin-bottom: 0.4rem;
+    }
+
+    .booking-form-card p {
+      font-size: 0.9rem;
+      color: var(--stone);
+      margin-bottom: 2rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .booking-sidebar { position: sticky; top: 88px; }
+
+    .price-card {
+      background: var(--cream-dark);
+      border: 1px solid var(--sand);
+      border-radius: 12px;
+      padding: 1.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .price-card h3 {
+      font-size: 1rem;
+      color: var(--blue-dark);
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--sand);
+    }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+      font-size: 0.9rem;
+    }
+
+    .price-row .label { color: var(--stone); }
+    .price-row .value { color: var(--ink); font-weight: 500; }
+    .price-row.total {
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--sand);
+      font-weight: 600;
+    }
+    .price-row.total .value { color: var(--blue-dark); font-size: 1.05rem; }
+
+    .info-card {
+      background: var(--white);
+      border: 1px solid var(--sand);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .info-item {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+      font-size: 0.88rem;
+      color: var(--stone);
+    }
+
+    .info-item:last-child { margin-bottom: 0; }
+
+    .info-item svg { color: var(--blue-light); flex-shrink: 0; margin-top: 2px; }
+
+    .success-msg {
+      display: none;
+      background: #edf6ee;
+      border: 1px solid #a8d5ab;
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      margin-top: 1rem;
+      color: #2d6a30;
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 900px) {
+      .booking-layout { grid-template-columns: 1fr; }
+      .booking-sidebar { position: static; }
+    }
+
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+      .booking-form-card { padding: 1.5rem; }
+    }
+
+    /* AVAILABILITY CALENDAR */
+    .avail-section {
+      background: var(--white);
+      border: 1px solid var(--sand);
+      border-radius: 16px;
+      padding: 2rem 2.5rem 2.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.05);
+      margin-bottom: 2.5rem;
+    }
+
+    .avail-header { margin-bottom: 1.75rem; }
+    .avail-title { font-size: 1.4rem; color: var(--blue-dark); margin-bottom: 0.3rem; }
+    .avail-sub { font-size: 0.88rem; color: var(--stone); }
+
+    .cal-wrap { display: flex; align-items: flex-start; gap: 0.75rem; }
+
+    .cal-months-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cal-month-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.95rem;
+      color: var(--blue-dark);
+      text-align: center;
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+    }
+
+    .cal-dh {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--stone-light);
+      text-align: center;
+      padding: 0.25rem 0 0.4rem;
+      text-transform: uppercase;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--ink);
+      transition: background 0.12s;
+      user-select: none;
+      position: relative;
+    }
+
+    .cal-day:hover:not(.booked):not(.past):not(.empty) { background: var(--cream-dark); }
+    .cal-day.empty { cursor: default; }
+    .cal-day.past { color: var(--stone-light); cursor: not-allowed; }
+
+    .cal-day.too-far {
+      background: #e8e5e0;
+      color: var(--stone-light);
+      cursor: not-allowed;
+      border-radius: 6px;
+    }
+
+    .cal-day.booked {
+      background: #4a4a4a;
+      color: rgba(255,255,255,0.55);
+      cursor: not-allowed;
+      border-radius: 6px;
+      text-decoration: line-through;
+      text-decoration-color: rgba(255,255,255,0.4);
+    }
+
+    .cal-day.today::after {
+      content: '';
+      position: absolute;
+      bottom: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--blue-light);
+    }
+
+    .cal-day.range-start, .cal-day.range-end {
+      background: var(--blue-dark) !important;
+      color: var(--white) !important;
+      border-radius: 6px !important;
+      z-index: 1;
+    }
+
+    .cal-day.range-start { border-radius: 6px 0 0 6px !important; }
+    .cal-day.range-end   { border-radius: 0 6px 6px 0 !important; }
+    .cal-day.range-start.range-end { border-radius: 6px !important; }
+
+    .cal-day.range-mid {
+      background: var(--blue-dark);
+      color: var(--white);
+      border-radius: 0;
+    }
+
+    .cal-day.range-hover {
+      background: rgba(15,35,64,0.10);
+      color: var(--blue-dark);
+      border-radius: 0;
+    }
+
+    .cal-nav-btn {
+      background: none;
+      border: 1.5px solid var(--sand);
+      border-radius: 8px;
+      width: 34px; height: 34px;
+      min-width: 34px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      color: var(--blue-dark);
+      font-size: 1rem;
+      margin-top: 2.25rem;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .cal-nav-btn:hover:not(:disabled) { background: var(--cream-dark); border-color: var(--blue-dark); }
+    .cal-nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    .cal-legend {
+      display: flex;
+      gap: 1.5rem;
+      margin-top: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .cal-leg {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      color: var(--stone);
+    }
+
+    .cal-leg-dot {
+      width: 14px; height: 14px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .cal-leg-dot.booked   { background: #4a4a4a; }
+    .cal-leg-dot.selected { background: var(--blue-dark); }
+    .cal-leg-dot.free     { background: #fff; border: 1px solid var(--sand); }
+
+    .cal-loading {
+      text-align: center;
+      padding: 2.5rem;
+      color: var(--stone);
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .cal-spinner {
+      width: 16px; height: 16px;
+      border: 2px solid var(--sand);
+      border-top-color: var(--blue-dark);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .cal-selection-info {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      background: rgba(15,35,64,0.06);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--blue-dark);
+      display: none;
+    }
+
+    .cal-selection-info.visible { display: block; }
+
+    @media (max-width: 900px) {
+      .cal-months-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+      .avail-section { padding: 1.5rem; }
+    }
+
+    @media (max-width: 600px) {
+      .cal-months-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Ferienwohnung Eifel<em>Panorama</em></a>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="Gallerie.html">Galerie</a></li>
+    <li><a href="umgebung.html">Umgebung</a></li>
+    <li><a href="ueber-uns.html">Über uns</a></li>
+    <li><a href="kontakt.html">Kontakt</a></li>
+    <li><a href="buchung.html" class="nav-cta active" style="color:var(--white)!important;">Jetzt buchen</a></li>
+  </ul>
+  <button class="hamburger" aria-label="Menü" onclick="document.getElementById('nav-links').classList.toggle('open')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#0F2340" stroke-width="2" stroke-linecap="round" width="24" height="24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+</nav>
+
+<div class="page">
+
+  <div class="page-hero">
+    <div class="container">
+      <span class="section-label">Buchung</span>
+      <h1 class="section-title" style="margin-bottom:1rem;">Ihre Auszeit <em>beginnt hier</em></h1>
+      <p>Mit dem Absenden Ihrer Anfrage gehen Sie eine <strong style="color:var(--cream);">verbindliche Buchungsanfrage</strong> ein — wir melden uns innerhalb von 24 Stunden persönlich bei Ihnen.</p>
+    </div>
+  </div>
+
+  <section class="section section--cream">
+    <svg class="deco-lines" aria-hidden="true" viewBox="0 0 1400 700" preserveAspectRatio="xMidYMid slice" stroke="currentColor" fill="none">
+      <!-- Circles -->
+      <circle cx="200"  cy="100" r="310" stroke-width="1.5"/>
+      <circle cx="1300" cy="500" r="360" stroke-width="1.5"/>
+      <circle cx="750"  cy="680" r="200" stroke-width="1"/>
+      <circle cx="1000" cy="50"  r="120" stroke-width="0.8"/>
+      <!-- Berge – unten -->
+      <g transform="translate(-20, 510)" stroke-width="1.2">
+        <path d="M0,170 Q160,55 340,100 Q500,18 680,75 Q840,8 1020,62 Q1160,12 1360,55 L1360,170"/>
+        <path d="M0,170 Q120,95 280,125 Q440,60 620,105 Q780,42 960,88 Q1100,38 1300,75 L1300,170" stroke-width="0.7" opacity="0.5"/>
+      </g>
+      <!-- Fachwerkhaus – links oben -->
+      <g transform="translate(25, 30) scale(1.5)" stroke-width="1">
+        <rect x="0" y="45" width="90" height="70"/>
+        <path d="M-8,45 L45,5 L98,45"/>
+        <line x1="0"  y1="75" x2="90" y2="75"/>
+        <line x1="45" y1="45" x2="45" y2="115"/>
+        <line x1="0"  y1="45" x2="45" y2="75"/>
+        <line x1="90" y1="45" x2="45" y2="75"/>
+        <line x1="0"  y1="75" x2="45" y2="115"/>
+        <line x1="90" y1="75" x2="45" y2="115"/>
+        <rect x="8"  y="52" width="18" height="14"/>
+        <rect x="64" y="52" width="18" height="14"/>
+        <path d="M34,115 L34,90 Q45,82 56,90 L56,115"/>
+      </g>
+    </svg>
+    <div class="container">
+
+      <!-- AVAILABILITY CALENDAR -->
+      <div class="avail-section fade-in">
+        <div class="avail-header">
+          <span class="section-label">Verfügbarkeit</span>
+          <h2 class="avail-title">Freie Termine <em>auf einen Blick</em></h2>
+          <p class="avail-sub">Wählen Sie Ihren Wunschzeitraum — belegte Tage sind dunkelblau markiert und können nicht gebucht werden.</p>
+        </div>
+        <div id="cal-container">
+          <div class="cal-loading"><div class="cal-spinner"></div> Verfügbarkeiten werden geladen…</div>
+        </div>
+        <div class="cal-legend" id="cal-legend" style="display:none;">
+          <span class="cal-leg"><span class="cal-leg-dot booked"></span>Belegt</span>
+          <span class="cal-leg"><span class="cal-leg-dot selected"></span>Ausgewählt</span>
+          <span class="cal-leg"><span class="cal-leg-dot free"></span>Verfügbar</span>
+        </div>
+        <div class="cal-selection-info" id="cal-info"></div>
+      </div>
+
+      <div class="booking-layout">
+
+        <div class="booking-form-card fade-in">
+          <h2>Buchungsanfrage</h2>
+          <p>Füllen Sie das Formular aus und senden Sie Ihre verbindliche Buchungsanfrage ab. Nach Bestätigung durch uns ist der Gesamtbetrag innerhalb von 3 Tagen fällig.</p>
+
+          <form id="booking-form" onsubmit="handleSubmit(event)" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="vorname">Vorname *</label>
+                <input type="text" id="vorname" name="vorname" placeholder="Anna" required autocomplete="given-name" />
+              </div>
+              <div class="form-group">
+                <label for="nachname">Nachname *</label>
+                <input type="text" id="nachname" name="nachname" placeholder="Müller" required autocomplete="family-name" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="email">E-Mail *</label>
+              <input type="email" id="email" name="email" placeholder="anna@email.de" required autocomplete="email" />
+            </div>
+
+            <div class="form-group">
+              <label for="telefon">Telefon</label>
+              <input type="tel" id="telefon" name="telefon" placeholder="+49 171 …" autocomplete="tel" />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="anreise">Anreise *</label>
+                <input type="date" id="anreise" name="anreise" required />
+              </div>
+              <div class="form-group">
+                <label for="abreise">Abreise *</label>
+                <input type="date" id="abreise" name="abreise" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="personen">Anzahl Personen *</label>
+              <select id="personen" name="personen">
+                <option value="1">1 Person</option>
+                <option value="2" selected>2 Personen</option>
+                <option value="3">3 Personen</option>
+                <option value="4">4 Personen</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="nachricht">Wünsche & Anmerkungen</label>
+              <textarea id="nachricht" name="nachricht" placeholder="Babybett, besonderer Anlass, Fragen zur Anreise …"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;" id="submit-btn">
+              Anfrage absenden
+            </button>
+
+            <div class="success-msg" id="success-msg">
+              ✓ Ihre Anfrage ist bei uns eingegangen! Wir melden uns innerhalb von 24 Stunden persönlich bei Ihnen.
+            </div>
+          </form>
+        </div>
+
+        <div class="booking-sidebar fade-in fd2">
+          <div class="price-card">
+            <h3>Preisübersicht</h3>
+            <div class="price-row"><span class="label">Mo – Do & So-Nacht</span><span class="value">120 € / Nacht</span></div>
+            <div class="price-row"><span class="label">Fr-Nacht, Sa-Nacht & Feiertage</span><span class="value">150 € / Nacht</span></div>
+
+            <div class="price-row"><span class="label">Ab 3 Personen</span><span class="value">+ 10 € / Person / Nacht</span></div>
+            <div class="price-row"><span class="label">Endreinigung</span><span class="value">50 €</span></div>
+            <div class="price-row total"><span class="label">Mindestaufenthalt</span><span class="value">2 Nächte</span></div>
+          </div>
+
+          <div class="info-card" style="margin-bottom:1.25rem;">
+            <div class="info-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+              <span><strong>Check-in:</strong> ab 15:00 Uhr<br/><strong>Check-out:</strong> bis 11:00 Uhr</span>
+            </div>
+            <div class="info-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>Max. <strong>4 Personen</strong></span>
+            </div>
+            <div class="info-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.43 12 19.79 19.79 0 0 1 1.39 3.35 2 2 0 0 1 3.36 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.44a16 16 0 0 0 6.63 6.63l1.72-.8a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span>Persönliche Antwort von <strong>Marita oder Manfred</strong></span>
+            </div>
+          </div>
+
+          <div class="info-card" style="margin-bottom:1.25rem;">
+            <p style="font-size:0.7rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--blue-light);margin-bottom:0.75rem;">Zahlung</p>
+            <div class="info-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+              <span><strong>Gesamtbetrag</strong> fällig innerhalb von <strong>3 Tagen</strong> nach Bestätigung</span>
+            </div>
+            <div class="info-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+              <span>Zahlung per <strong>Überweisung</strong> oder <strong>PayPal</strong></span>
+            </div>
+          </div>
+
+          <div class="info-card">
+            <p style="font-size:0.7rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--blue-light);margin-bottom:0.75rem;">Stornierung</p>
+            <div class="info-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span><strong>Bis 30 Tage vor Anreise:</strong> kostenlose Stornierung</span>
+            </div>
+            <div class="info-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span><strong>Bis 14 Tage vor Anreise:</strong> 70 % Rückerstattung (30 % Gebühr)</span>
+            </div>
+            <div class="info-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span><strong>Unter 7 Tage:</strong> keine Rückerstattung möglich</span>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end booking-layout -->
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <p class="footer-logo">Eifel<em style="font-style:italic">Panorama</em></p>
+  <ul class="footer-links">
+    <li><a href="Gallerie.html">Galerie</a></li>
+    <li><a href="umgebung.html">Umgebung</a></li>
+    <li><a href="ueber-uns.html">Über uns</a></li>
+    <li><a href="buchung.html">Buchen</a></li>
+    <li><a href="kontakt.html">Kontakt</a></li>
+    <li><a href="impressum.html">Impressum</a></li>
+    <li><a href="datenschutz.html">Datenschutz</a></li>
+    <li><a href="admin.html" style="opacity:0.4;font-size:0.8em;">Login</a></li>
+  </ul>
+  <div style="position:relative;text-align:center;">
+    <p class="footer-copy" style="margin:0;">© Ferienwohnung EifelPanorama · Manfred & Marita Bungartz</p>
+    <a href="mailto:luca.bungartz@gmail.com" title="luca.bungartz@gmail.com" style="position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:0.75rem;color:rgba(255,255,255,0.35);text-decoration:none;display:flex;align-items:center;gap:0.4rem;transition:color 0.2s;" onmouseover="this.style.color='rgba(255,255,255,0.7)'" onmouseout="this.style.color='rgba(255,255,255,0.35)'">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      Built by Luca Bungartz
+    </a>
+  </div>
+</footer>
+
+<script>
+  /* ── iCal feeds ── */
+  const ICAL_FEEDS = [
+    'https://ical.booking.com/v1/export?t=6206fabc-907d-44fe-bbbd-2b7795bf8307',
+    'https://www.airbnb.de/calendar/ical/1722590315397792806.ics?t=8ccd14e42b14437fa3c699c5356ee17f',
+    'https://www.fewo-direkt.de/icalendar/440a6297454546729088e6675e7bb133.ics?nonTentative&includeTentative=true'
+  ];
+  const PROXY = 'https://corsproxy.io/?url=';
+
+  /* ── State ── */
+  let bookedDates = new Set();
+  let offsetMonths = 0;
+  let rangeStart = null, rangeEnd = null, hoverDate = null;
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  /* ── iCal parsing ── */
+  function toDateStr(raw) {
+    raw = raw.trim().replace(/[TZ]/g, '').slice(0,8);
+    return raw.slice(0,4)+'-'+raw.slice(4,6)+'-'+raw.slice(6,8);
+  }
+
+  function parseICal(text) {
+    text = text.replace(/\r\n[ \t]/g,'').replace(/\r/g,'\n');
+    const lines = text.split('\n');
+    let inEvent=false, ds=null, de=null;
+    const blocked = new Set();
+    for (const line of lines) {
+      if (line==='BEGIN:VEVENT') { inEvent=true; ds=null; de=null; }
+      if (line==='END:VEVENT' && inEvent) {
+        if (ds && de) {
+          let d = new Date(ds+'T00:00:00');
+          const end = new Date(de+'T00:00:00');
+          while (d < end) {
+            blocked.add(d.toISOString().slice(0,10));
+            d.setDate(d.getDate()+1);
+          }
+        }
+        inEvent=false;
+      }
+      if (inEvent) {
+        if (/^DTSTART/i.test(line)) ds = toDateStr(line.split(':').slice(1).join(':'));
+        if (/^DTEND/i.test(line))   de = toDateStr(line.split(':').slice(1).join(':'));
+      }
+    }
+    return blocked;
+  }
+
+  async function fetchFeed(url) {
+    try {
+      const r = await fetch(PROXY + encodeURIComponent(url));
+      if (!r.ok) return new Set();
+      return parseICal(await r.text());
+    } catch { return new Set(); }
+  }
+
+  /* ── Date helpers ── */
+  const cutoff = new Date(today); cutoff.setFullYear(cutoff.getFullYear() + 1);
+  const cutoffStr = fmt(cutoff);
+
+  function fmt(d) { return d.toISOString().slice(0,10); }
+  function fmtDE(str) {
+    const [y,m,d] = str.split('-');
+    return `${d}.${m}.${y}`;
+  }
+  function addMonths(d, n) { const r=new Date(d); r.setDate(1); r.setMonth(r.getMonth()+n); return r; }
+
+  function isBooked(str)  { return bookedDates.has(str); }
+  function isPast(str)    { return new Date(str+'T00:00:00') <= today; }
+  function isToday(str)   { return str === fmt(today); }
+
+  function dayClass(str) {
+    let c = 'cal-day';
+    if (isBooked(str)) return c+' booked';
+    if (isPast(str))   return c+' past';
+    if (isToday(str))  c += ' today';
+    if (rangeStart && rangeEnd) {
+      const lo = rangeStart < rangeEnd ? rangeStart : rangeEnd;
+      const hi = rangeStart < rangeEnd ? rangeEnd   : rangeStart;
+      if (str===lo && str===hi) c += ' range-start range-end';
+      else if (str===lo)        c += ' range-start';
+      else if (str===hi)        c += ' range-end';
+      else if (str>lo && str<hi) c += ' range-mid';
+    } else if (rangeStart && !rangeEnd) {
+      if (str===rangeStart)     c += ' range-start range-end';
+      else if (hoverDate && str>rangeStart && str<=hoverDate) c += ' range-mid';
+      else if (hoverDate && str>hoverDate  && str<=rangeStart) c += ' range-mid';
+    }
+    return c;
+  }
+
+  /* ── Render calendar ── */
+  function isMobile() { return window.innerWidth < 700; }
+  function monthCount() { return isMobile() ? 1 : 3; }
+  function monthStep()  { return isMobile() ? 1 : 3; }
+
+  function renderCalendar() {
+    const container = document.getElementById('cal-container');
+    const DAYS = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+    const MONTHS_DE = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+    const mc = monthCount(), ms = monthStep();
+
+    let html = '<div class="cal-wrap">';
+    html += `<button class="cal-nav-btn" id="cal-prev" ${offsetMonths===0?'disabled':''} onclick="changeMonths(-${ms})" aria-label="Zurück">&#8249;</button>`;
+    html += '<div class="cal-months-grid" id="cal-grid-wrap">';
+
+    for (let mi=0; mi<mc; mi++) {
+      const base = addMonths(today, offsetMonths + mi);
+      const year = base.getFullYear(), month = base.getMonth();
+      const daysInMonth = new Date(year, month+1, 0).getDate();
+      const firstDow = (new Date(year, month, 1).getDay()+6)%7;
+
+      html += `<div class="cal-month"><div class="cal-month-title">${MONTHS_DE[month]} ${year}</div><div class="cal-grid">`;
+      DAYS.forEach(d => { html += `<div class="cal-dh">${d}</div>`; });
+      for (let i=0; i<firstDow; i++) html += '<div class="cal-day empty"></div>';
+      for (let d=1; d<=daysInMonth; d++) {
+        const str = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const booked  = bookedDates.has(str);
+        const past    = new Date(str+'T00:00:00') <= today;
+        const tooFar  = str > cutoffStr;
+        let cls = 'cal-day';
+        if (booked)       cls += ' booked';
+        else if (past)    cls += ' past';
+        else if (tooFar)  cls += ' too-far';
+        else              cls += ' avail';
+        if (str === fmt(today)) cls += ' today';
+        if (rangeStart === str && rangeEnd === str) cls += ' range-start range-end';
+        else if (rangeStart === str) cls += ' range-start';
+        else if (rangeEnd   === str) cls += ' range-end';
+        else if (rangeStart && rangeEnd && str>Math.min(rangeStart,rangeEnd) && str<Math.max(rangeStart,rangeEnd)) cls += ' range-mid';
+        html += `<div class="${cls}" data-date="${str}">${d}</div>`;
+      }
+      html += '</div></div>';
+    }
+
+    html += '</div>';
+    html += `<button class="cal-nav-btn" id="cal-next" onclick="changeMonths(${ms})" aria-label="Weiter">&#8250;</button>`;
+    html += '</div>';
+    container.innerHTML = html;
+    document.getElementById('cal-legend').style.display = 'flex';
+    updateInfo();
+
+    /* ── Event delegation — no inline handlers, no re-render on hover ── */
+    const grid = document.getElementById('cal-grid-wrap');
+    grid.addEventListener('mouseover', e => {
+      const el = e.target.closest('[data-date].avail');
+      if (!el || !rangeStart || rangeEnd) return;
+      updateHover(el.dataset.date);
+    });
+    grid.addEventListener('mouseleave', () => {
+      if (rangeStart && !rangeEnd) updateHover(null);
+    });
+    grid.addEventListener('click', e => {
+      const el = e.target.closest('[data-date].avail');
+      if (!el) return;
+      onDayClick(el.dataset.date);
+    });
+  }
+
+  function updateHover(str) {
+    hoverDate = str;
+    document.querySelectorAll('#cal-grid-wrap [data-date].avail').forEach(el => {
+      const d = el.dataset.date;
+      el.classList.remove('range-hover', 'range-start', 'range-end');
+      if (!rangeStart) return;
+      const lo = str && str < rangeStart ? str : rangeStart;
+      const hi = str && str > rangeStart ? str : rangeStart;
+      if (d === lo && d === hi) { el.classList.add('range-start','range-end'); }
+      else if (d === lo)        { el.classList.add('range-start'); }
+      else if (d === hi)        { el.classList.add('range-end'); }
+      else if (d > lo && d < hi){ el.classList.add('range-hover'); }
+    });
+  }
+
+  function changeMonths(delta) {
+    offsetMonths = Math.max(0, offsetMonths + delta);
+    renderCalendar();
+  }
+
+  let _calResizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(_calResizeTimer);
+    _calResizeTimer = setTimeout(renderCalendar, 150);
+  });
+
+  function onDayClick(str) {
+    if (!rangeStart) {
+      rangeStart = str; rangeEnd = null;
+      updateHover(null);
+      document.querySelectorAll('#cal-grid-wrap [data-date].avail').forEach(el => {
+        el.classList.remove('range-start','range-end','range-mid');
+        if (el.dataset.date === str) el.classList.add('range-start','range-end');
+      });
+      updateInfo();
+    } else if (!rangeEnd) {
+      if (str === rangeStart) {
+        rangeStart = null;
+        updateHover(null);
+        document.querySelectorAll('#cal-grid-wrap .range-start, #cal-grid-wrap .range-end, #cal-grid-wrap .range-mid')
+          .forEach(el => el.classList.remove('range-start','range-end','range-mid'));
+        updateInfo();
+      } else {
+        const lo = str < rangeStart ? str : rangeStart;
+        const hi = str < rangeStart ? rangeStart : str;
+        let hasBlocked = false;
+        let d = new Date(lo+'T00:00:00');
+        const end = new Date(hi+'T00:00:00');
+        while (d <= end) { if (bookedDates.has(fmt(d))) { hasBlocked=true; break; } d.setDate(d.getDate()+1); }
+        if (hasBlocked) {
+          rangeStart = str; rangeEnd = null;
+          updateHover(null);
+          renderCalendar();
+        } else {
+          rangeStart = lo; rangeEnd = hi;
+          fillDates(lo, hi);
+          updateHover(null);
+          renderCalendar();
+          setTimeout(() => {
+            document.getElementById('booking-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 200);
+        }
+      }
+    } else {
+      rangeStart = str; rangeEnd = null;
+      renderCalendar();
+    }
+  }
+
+  function fillDates(start, end) {
+    const anreise = document.getElementById('anreise');
+    const abreise = document.getElementById('abreise');
+    if (anreise) anreise.value = start;
+    if (abreise) abreise.value = end;
+  }
+
+  function updateInfo() {
+    const el = document.getElementById('cal-info');
+    if (rangeStart && rangeEnd) {
+      const nights = Math.round((new Date(rangeEnd)-new Date(rangeStart))/(1000*60*60*24));
+      el.textContent = `✓ ${fmtDE(rangeStart)} – ${fmtDE(rangeEnd)} · ${nights} Nacht${nights!==1?'e':''} ausgewählt`;
+      el.classList.add('visible');
+    } else if (rangeStart) {
+      el.textContent = `Anreise: ${fmtDE(rangeStart)} — wählen Sie jetzt Ihr Abreisedatum`;
+      el.classList.add('visible');
+    } else {
+      el.classList.remove('visible');
+    }
+  }
+
+  /* ── Supabase ── */
+  const _sb = window.supabase.createClient(
+    'https://jevalpfvfenakxssgpoe.supabase.co',
+    'sb_publishable_S7ehwuhKcxxpO4xSUAHScw_KOHBR7f7'
+  );
+
+  /* ── Init ── */
+  async function loadManualBlocks() {
+    try {
+      const { data } = await _sb.from('bookings').select('anreise,abreise');
+      const blocked = new Set();
+      (data || []).forEach(b => {
+        if (b.anreise && b.abreise) {
+          const d = new Date(b.anreise), end = new Date(b.abreise);
+          while (d < end) { blocked.add(d.toISOString().slice(0,10)); d.setDate(d.getDate()+1); }
+        }
+      });
+      return blocked;
+    } catch(e) { return new Set(); }
+  }
+
+  async function initCalendar() {
+    const sets = await Promise.all(ICAL_FEEDS.map(fetchFeed));
+    sets.forEach(s => s.forEach(d => bookedDates.add(d)));
+    const manual = await loadManualBlocks();
+    manual.forEach(d => bookedDates.add(d));
+    renderCalendar();
+  }
+
+  initCalendar();
+
+  /* ── Preisberechnung (für Benachrichtigungs-Mail) ── */
+  function getEaster(y) {
+    const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);
+    const month=Math.floor((h+l-7*m+114)/31),day=(h+l-7*m+114)%31+1;
+    return new Date(y,month-1,day);
+  }
+  function isWeekendPrice(date) {
+    const dow=date.getDay();
+    if (dow===5||dow===6) return true; // Fr/Sa immer
+    const y=date.getFullYear(),m=date.getMonth()+1,d=date.getDate();
+    // Feiertage (einzelne Tage)
+    if(['1-1','5-1','10-3','11-1','12-25','12-26'].includes(m+'-'+d)) return true;
+    const e=getEaster(y),diff=Math.round((date.getTime()-e.getTime())/86400000);
+    if(diff===-2||diff===0||diff===1||diff===39||diff===49||diff===50||diff===60) return true;
+    // Weihnachtsferien: 23. Dez – 2. Jan
+    if((m===12&&d>=23)||(m===1&&d<=2)) return true;
+    // Osterferien: 6 Tage vor bis 6 Tage nach Ostersonntag
+    if(diff>=-6&&diff<=6) return true;
+    // Christi Himmelfahrt + Brücke: Do–Sa (diff 39–41)
+    if(diff>=39&&diff<=41) return true;
+    // Pfingsten: Sa–Mo (diff 48–50)
+    if(diff>=48&&diff<=50) return true;
+    return false;
+  }
+  const SPECIAL_PRICES = {'2026-07-17':250,'2026-07-18':250,'2026-07-19':250};
+  function calcPrice(anreise, abreise, personen) {
+    const start=new Date(anreise),end=new Date(abreise);
+    const nights=Math.max(0,Math.round((end-start)/86400000));
+    if (!nights) return null;
+    const pers=parseInt(personen)||2,extraPers=Math.max(0,pers-2);
+    let wdNights=0,weNights=0,spNights=0,base=0;
+    for (let i=0;i<nights;i++) {
+      const d=new Date(start); d.setDate(d.getDate()+i);
+      const key=d.toISOString().slice(0,10);
+      if (SPECIAL_PRICES[key]) { spNights++; base+=SPECIAL_PRICES[key]; }
+      else if (isWeekendPrice(d)) { weNights++; base+=150; }
+      else { wdNights++; base+=120; }
+    }
+    const zuschlag=extraPers*nights*10,reinigung=50;
+    return {nights,pers,extraPers,wdNights,weNights,spNights,base,zuschlag,reinigung,total:base+zuschlag+reinigung};
+  }
+
+  /* ── Form submit ── */
+  async function handleSubmit(e) {
+    e.preventDefault();
+    const f = e.target;
+    if (!f.anreise.value || !f.abreise.value) {
+      alert('Bitte wählen Sie zuerst Ihren Reisezeitraum im Kalender aus.');
+      return;
+    }
+    const nights_ = Math.round((new Date(f.abreise.value) - new Date(f.anreise.value)) / 86400000);
+    if (nights_ < 2) {
+      alert('Es gibt einen Mindestaufenthalt von 2 Nächten. Bitte fügen Sie eine weitere Nacht hinzu, um eine Buchungsanfrage abzuschicken.');
+      return;
+    }
+    const btn = document.getElementById('submit-btn');
+    btn.textContent = 'Wird gesendet…'; btn.disabled = true;
+
+    const vorname  = f.vorname.value.trim();
+    const nachname = f.nachname.value.trim();
+    const email    = f.email.value.trim();
+    const telefon  = f.telefon.value.trim();
+    const anreise  = f.anreise.value;
+    const abreise  = f.abreise.value;
+    const personen = parseInt(f.personen.value) || 2;
+    const nachricht = f.nachricht.value.trim();
+
+    /* Preis berechnen */
+    const p = calcPrice(anreise, abreise, personen);
+    let preisText = 'Nicht berechenbar';
+    if (p) {
+      let zeilen = [];
+      if (p.wdNights) zeilen.push(`${p.wdNights} Nacht${p.wdNights!==1?'e':''} (Mo–Do/So) × 120 € = ${(p.wdNights*120).toLocaleString('de-DE')} €`);
+      if (p.weNights) zeilen.push(`${p.weNights} Nacht${p.weNights!==1?'e':''} (Fr-/Sa-Nacht & Feiertage) × 150 € = ${(p.weNights*150).toLocaleString('de-DE')} €`);
+      if (p.spNights) zeilen.push(`${p.spNights} Nacht${p.spNights!==1?'e':''} (Sonderpreis 17.–19. Jul) × 250 € = ${(p.spNights*250).toLocaleString('de-DE')} €`);
+      if (p.zuschlag) zeilen.push(`Personenzuschlag (${p.extraPers} weitere Pers.): ${p.zuschlag.toLocaleString('de-DE')} €`);
+      zeilen.push(`Endreinigung: 50 €`);
+      zeilen.push(`──────────────────`);
+      zeilen.push(`GESAMT: ${p.total.toLocaleString('de-DE')} € (innerhalb von 3 Tagen nach Bestaetigung faellig)`);
+      preisText = zeilen.join('\n');
+    }
+
+    /* In Supabase speichern */
+    const { error } = await _sb.from('bookings').insert({
+      id: 'EP' + Date.now(), vorname, nachname, email, telefon,
+      anreise, abreise, personen, nachricht,
+      status: 'pending', calendar_block: false
+    });
+    if (error) console.warn('Supabase insert:', error.message);
+
+    /* Formspree-Benachrichtigung an Vermieter */
+    try {
+      await fetch('https://formspree.io/f/meebvbew', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          _subject: `BUCHUNGSANFRAGE: ${vorname} ${nachname} | ${fmtDE(anreise)}-${fmtDE(abreise)}`,
+          Typ: 'BUCHUNGSANFRAGE (ueber Website)',
+          Name: `${vorname} ${nachname}`,
+          'E-Mail': email,
+          Telefon: telefon || '–',
+          Anreise: fmtDE(anreise),
+          Abreise: fmtDE(abreise),
+          Personen: personen,
+          Preisberechnung: preisText,
+          Nachricht: nachricht || '–',
+          'Admin-Link': window.location.origin + '/admin.html'
+        })
+      });
+    } catch(err) { console.warn('Formspree:', err); }
+
+    /* Erfolg anzeigen */
+    document.getElementById('success-msg').style.display = 'block';
+    btn.textContent = 'Anfrage gesendet ✓';
+    btn.style.background = '#2d6a30';
+
+  }
+
+  const obs = new IntersectionObserver(e => e.forEach(x => { if(x.isIntersecting){x.target.classList.add('visible');obs.unobserve(x.target);} }), {threshold:0.1});
+  document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>

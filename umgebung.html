@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Umgebung — EifelPanorama</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .page-hero {
+      position: relative;
+      padding: 5rem 1.5rem 4rem;
+      text-align: center;
+      overflow: hidden;
+      background: #1a3020;
+    }
+    .page-hero .container { position: relative; z-index: 2; }
+    .page-hero-slide {
+      position: absolute; inset: 0;
+      background-size: cover; background-position: center; background-repeat: no-repeat;
+      opacity: 0; transition: opacity 1.2s ease-in-out;
+    }
+    .page-hero-slide.active { opacity: 1; }
+    .page-hero-overlay {
+      position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.35) 100%);
+    }
+    .page-hero .section-label { color: rgba(255,255,255,0.45); }
+    .page-hero .section-title { color: var(--cream); font-size: clamp(2.5rem,5vw,4rem); }
+    .page-hero p { color: rgba(255,255,255,0.55); max-width: 520px; margin: 0 auto; font-weight: 300; }
+
+    /* ── ORTE GRID ── */
+    .orte-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .ort-card {
+      display: block;
+      border-radius: 14px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      position: relative;
+      aspect-ratio: 4/3;
+      background: var(--sand);
+      transition: transform 0.22s, box-shadow 0.22s;
+      cursor: pointer;
+    }
+
+    .ort-card:hover { transform: translateY(-5px); box-shadow: 0 18px 44px rgba(0,0,0,0.15); }
+
+    .ort-photo {
+      position: absolute; inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transition: transform 0.4s ease;
+    }
+
+    .ort-card:hover .ort-photo { transform: scale(1.04); }
+
+    /* Foto-Placeholder wenn kein Bild */
+    .ort-photo-placeholder {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, #c8d0d8 0%, #dce4ec 100%);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .ort-photo-placeholder svg { opacity: 0.2; color: var(--stone); }
+
+    .ort-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(10,14,22,0.78) 0%, rgba(10,14,22,0.1) 55%, transparent 100%);
+    }
+
+    .ort-body {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 1.25rem 1.4rem;
+      z-index: 2;
+    }
+
+    .ort-label {
+      font-size: 0.65rem; font-weight: 700;
+      letter-spacing: 0.16em; text-transform: uppercase;
+      color: rgba(255,255,255,0.55);
+      margin-bottom: 0.25rem;
+    }
+
+    .ort-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .ort-link-hint {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      font-size: 0.72rem; font-weight: 600;
+      color: rgba(255,255,255,0.55);
+      margin-top: 0.4rem;
+      letter-spacing: 0.04em;
+      transition: color 0.2s;
+    }
+
+    .ort-card:hover .ort-link-hint { color: rgba(255,255,255,0.9); }
+
+    .ort-link-hint svg { width: 12px; height: 12px; }
+
+    /* Foto-Tausch-Hinweis */
+    .ort-swap {
+      position: absolute; top: 0.75rem; right: 0.75rem;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 6px;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.65rem; color: rgba(255,255,255,0.6);
+      z-index: 3;
+    }
+
+    /* ── AKTIVITÄTEN GRID ── */
+    .akt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .akt-card {
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--white);
+      border: 1px solid var(--sand);
+      transition: transform 0.22s, box-shadow 0.22s;
+    }
+
+    .akt-card:hover { transform: translateY(-4px); box-shadow: 0 14px 36px rgba(0,0,0,0.08); }
+
+    .akt-photo {
+      aspect-ratio: 1 / 1;
+      background: linear-gradient(135deg, var(--sand) 0%, var(--cream-dark) 100%);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .akt-photo img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      position: absolute; inset: 0;
+    }
+
+    .akt-photo svg { opacity: 0.18; color: var(--stone); }
+
+    .akt-swap {
+      position: absolute; top: 0.5rem; right: 0.5rem;
+      background: rgba(255,255,255,0.7);
+      border-radius: 5px;
+      padding: 0.2rem 0.5rem;
+      font-size: 0.6rem; color: var(--stone);
+    }
+
+    .akt-body {
+      padding: 1rem 1.25rem 1.25rem;
+      background: var(--blue-dark);
+    }
+
+    .akt-icon-wrap {
+      width: 22px; height: 22px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 5px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 0.4rem;
+      color: #fff;
+    }
+
+    .akt-icon-wrap svg { width: 11px; height: 11px; }
+
+    .akt-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Ferienwohnung Eifel<em>Panorama</em></a>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="Gallerie.html">Galerie</a></li>
+    <li><a href="umgebung.html" class="active">Umgebung</a></li>
+    <li><a href="ueber-uns.html">Über uns</a></li>
+    <li><a href="kontakt.html">Kontakt</a></li>
+    <li><a href="buchung.html" class="nav-cta">Jetzt buchen</a></li>
+  </ul>
+  <button class="hamburger" aria-label="Menü" onclick="document.getElementById('nav-links').classList.toggle('open')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#0F2340" stroke-width="2" stroke-linecap="round" width="24" height="24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+</nav>
+
+<div class="page">
+
+  <div class="page-hero" id="page-hero">
+    <div class="page-hero-slide active" style="background-image:url('Bilder/Umgebung%20/Umgebung%20Winter.jpg'); background-position: center 70%;"></div>
+    <div class="page-hero-slide" style="background-image:url('Bilder/Umgebung%20/Umgebung%20Herbst.jpg')"></div>
+    <!-- Sommer-Bild: Kommentar entfernen wenn Datei vorhanden -->
+    <!-- <div class="page-hero-slide" style="background-image:url('Bilder/Umgebung%20/Umgebung%20Sommer.jpg')"></div> -->
+    <div class="page-hero-overlay"></div>
+    <div class="container">
+      <span class="section-label">Die Region</span>
+      <h1 class="section-title" style="margin-bottom:1rem;">Ihre <em>Umgebung</em></h1>
+      <p>Orte die begeistern, Aktivitäten für jeden Geschmack — alles in unmittelbarer Reichweite.</p>
+    </div>
+  </div>
+
+  <!-- ORTE -->
+  <section class="section section--cream">
+    <svg class="deco-lines" aria-hidden="true" viewBox="0 0 1400 700" preserveAspectRatio="xMidYMid slice" stroke="currentColor" fill="none">
+      <!-- Circles -->
+      <circle cx="1380" cy="200" r="380" stroke-width="1.5"/>
+      <circle cx="60"   cy="500" r="300" stroke-width="1.5"/>
+      <circle cx="500"  cy="-40" r="250" stroke-width="1"/>
+      <circle cx="1100" cy="680" r="160" stroke-width="1"/>
+      <circle cx="800"  cy="350" r="500" stroke-width="0.7"/>
+      <!-- Sanfte Berge – unten -->
+      <g transform="translate(-30, 520)" stroke-width="1.2">
+        <path d="M0,160 Q140,50 300,95 Q450,20 620,72 Q760,5 940,60 Q1080,10 1250,50 L1250,160"/>
+        <path d="M0,160 Q100,90 240,120 Q390,65 560,100 Q700,45 880,85 Q1020,35 1200,70 L1200,160" stroke-width="0.7" opacity="0.55"/>
+      </g>
+      <!-- Burg – rechts oben -->
+      <g transform="translate(1200, 30) scale(1.6)" stroke-width="1.1">
+        <path d="M5,90 L5,45 L0,45 L0,35 L4,35 L4,27 L8,27 L8,35 L12,35 L12,27 L16,27 L16,35 L20,35 L20,45 L15,45 L15,90"/>
+        <path d="M75,90 L75,45 L80,45 L80,35 L76,35 L76,27 L72,27 L72,35 L68,35 L68,27 L64,27 L64,35 L60,35 L60,45 L65,45 L65,90"/>
+        <path d="M15,90 L15,55 L65,55 L65,90 M15,70 L65,70"/>
+        <path d="M34,90 L34,68 Q42,61 50,68 L50,90"/>
+        <rect x="20" y="60" width="10" height="8"/>
+        <rect x="55" y="60" width="10" height="8"/>
+      </g>
+    </svg>
+    <div class="container">
+      <div class="section-header fade-in">
+        <span class="section-label">Sehenswürdigkeiten</span>
+        <h2 class="section-title">Orte die <em>begeistern</em></h2>
+        <p class="section-intro">Von idyllischen Seen bis zu legendären Rennstrecken — die Umgebung hat für jeden etwas zu bieten. Klick auf eine Karte öffnet die offizielle Webseite.</p>
+      </div>
+
+      <div class="orte-grid">
+
+        <!-- Bad Münstereifel -->
+        <a href="https://www.bad-muenstereifel.de/tourismus-freizeit" target="_blank" rel="noopener" class="ort-card fade-in fd1" aria-label="Bad Münstereifel besuchen">
+          <div class="ort-photo" style="background-image:url('Bilder/Umgebung /Bad-Muenstereifel.jpg')"></div>
+          <div class="ort-overlay"></div>
+          <div class="ort-body">
+            <p class="ort-label">Altstadt · Shopping · Outlet</p>
+            <p class="ort-name">Bad Münstereifel</p>
+            <span class="ort-link-hint">Webseite besuchen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span>
+          </div>
+        </a>
+
+        <!-- Dahlemer Binz -->
+        <a href="https://www.dahlemer-binz.de" target="_blank" rel="noopener" class="ort-card fade-in fd2" aria-label="Dahlemer Binz besuchen">
+          <div class="ort-photo" style="background-image:url('Bilder/Umgebung /Dahlemer Binz.jpg')"></div>
+          <div class="ort-overlay"></div>
+          <div class="ort-body">
+            <p class="ort-label">Kartbahn · Motorsport · Spaß</p>
+            <p class="ort-name">Dahlemer Binz</p>
+            <span class="ort-link-hint">Webseite besuchen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span>
+          </div>
+        </a>
+
+        <!-- Hohes Venn -->
+        <a href="https://www.naturpark-eifel.de/de/landschaften/hohes-venn/" target="_blank" rel="noopener" class="ort-card fade-in fd3" aria-label="Hohes Venn besuchen">
+          <div class="ort-photo" style="background-image:url('Bilder/Umgebung /Hohes Venn.jpg')"></div>
+          <div class="ort-overlay"></div>
+          <div class="ort-body">
+            <p class="ort-label">Naturpark · Moor · Wandern</p>
+            <p class="ort-name">Hohes Venn</p>
+            <span class="ort-link-hint">Webseite besuchen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span>
+          </div>
+        </a>
+
+        <!-- Kronenburger See -->
+        <a href="https://www.kronenburger-see.de" target="_blank" rel="noopener" class="ort-card fade-in fd1" aria-label="Kronenburger See besuchen">
+          <div class="ort-photo" style="background-image:url('Bilder/Umgebung /Kronenburger See.jpg')"></div>
+          <div class="ort-overlay"></div>
+          <div class="ort-body">
+            <p class="ort-label">See · Baden · Erholung</p>
+            <p class="ort-name">Kronenburger See</p>
+            <span class="ort-link-hint">Webseite besuchen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span>
+          </div>
+        </a>
+
+        <!-- Monschau -->
+        <a href="https://www.monschau.de" target="_blank" rel="noopener" class="ort-card fade-in fd2" aria-label="Monschau besuchen">
+          <div class="ort-photo" style="background-image:url('Bilder/Umgebung /Monschau.jpg')"></div>
+          <div class="ort-overlay"></div>
+          <div class="ort-body">
+            <p class="ort-label">Altstadt · Kultur · Geschichte</p>
+            <p class="ort-name">Monschau</p>
+            <span class="ort-link-hint">Webseite besuchen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span>
+          </div>
+        </a>
+
+        <!-- Nationalpark Eifel -->
+        <a href="https://www.nationalpark-eifel.de" target="_blank" rel="noopener" class="ort-card fade-in fd3" aria-label="Nationalpark Eifel besuchen">
+          <div class="ort-photo" style="background-image:url('Bilder/Umgebung /Nationalpark eifel.jpg')"></div>
+          <div class="ort-overlay"></div>
+          <div class="ort-body">
+            <p class="ort-label">Nationalpark · Natur · Wildnis</p>
+            <p class="ort-name">Nationalpark Eifel</p>
+            <span class="ort-link-hint">Webseite besuchen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span>
+          </div>
+        </a>
+
+        <!-- Nürburgring -->
+        <a href="https://www.nuerburgring.de" target="_blank" rel="noopener" class="ort-card fade-in fd1" aria-label="Nürburgring besuchen">
+          <div class="ort-photo" style="background-image:url('Bilder/Umgebung /Nuerburgring.jpg')"></div>
+          <div class="ort-overlay"></div>
+          <div class="ort-body">
+            <p class="ort-label">Motorsport · Adrenalin · Erlebnis</p>
+            <p class="ort-name">Nürburgring</p>
+            <span class="ort-link-hint">Webseite besuchen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span>
+          </div>
+        </a>
+
+        <!-- Phantasialand -->
+        <a href="https://www.phantasialand.de" target="_blank" rel="noopener" class="ort-card fade-in fd2" aria-label="Phantasialand besuchen">
+          <div class="ort-photo" style="background-image:url('Bilder/Umgebung /Phantasialand.jpg')"></div>
+          <div class="ort-overlay"></div>
+          <div class="ort-body">
+            <p class="ort-label">Freizeitpark · Spaß · Familie</p>
+            <p class="ort-name">Phantasialand</p>
+            <span class="ort-link-hint">Webseite besuchen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span>
+          </div>
+        </a>
+
+        <!-- Skigebiet Weißer Stein -->
+        <a href="https://www.eifel.info/pois/skigebiet-weisser-stein" target="_blank" rel="noopener" class="ort-card fade-in fd3" aria-label="Skigebiet Weißer Stein besuchen">
+          <div class="ort-photo" style="background-image:url('Bilder/Umgebung /Weisser stein.jpg')"></div>
+          <div class="ort-overlay"></div>
+          <div class="ort-body">
+            <p class="ort-label">Ski · Winter · Sport</p>
+            <p class="ort-name">Skigebiet Weißer Stein</p>
+            <span class="ort-link-hint">Webseite besuchen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span>
+          </div>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- AKTIVITÄTEN -->
+  <section class="section section--white">
+    <div class="container">
+      <div class="section-header fade-in">
+        <span class="section-label">Erlebnisse</span>
+        <h2 class="section-title">Aktivitäten für <em>jeden</em></h2>
+        <p class="section-intro">Ob aktiv oder entspannt — die Eifel hat für jede Stimmung das Richtige.</p>
+      </div>
+
+      <div class="akt-grid">
+
+        <!-- Erholung & Spa -->
+        <div class="akt-card fade-in fd1">
+          <div class="akt-photo">
+            <img src="Bilder/Umgebung /huum-NHLS5hOSH0c-unsplash.jpg" alt="Erholung & Spa" />
+          </div>
+          <div class="akt-body">
+            <div class="akt-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </div>
+            <p class="akt-name">Erholung & Spa</p>
+          </div>
+        </div>
+
+        <!-- Freizeitparks -->
+        <div class="akt-card fade-in fd2">
+          <div class="akt-photo">
+            <img src="Bilder/Umgebung /itai-aarons-THcBzXzG2tA-unsplash.jpg" alt="Freizeitparks" />
+          </div>
+          <div class="akt-body">
+            <div class="akt-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 2 L13.5 8 L20 8 L14.5 12 L17 19 L12 15 L7 19 L9.5 12 L4 8 L10.5 8 Z"/></svg>
+            </div>
+            <p class="akt-name">Freizeitparks</p>
+          </div>
+        </div>
+
+        <!-- Motorrad fahren -->
+        <div class="akt-card fade-in fd3">
+          <div class="akt-photo">
+            <img src="Bilder/Umgebung /Mottorrad fahren.jpg" alt="Motorrad fahren in der Eifel" />
+          </div>
+          <div class="akt-body">
+            <div class="akt-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M5 17H3a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h1l4-5h8l2 3"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="17" r="3"/><path d="M15 6h2l2 4"/></svg>
+            </div>
+            <p class="akt-name">Motorrad fahren</p>
+          </div>
+        </div>
+
+        <!-- Radfahren -->
+        <div class="akt-card fade-in fd4">
+          <div class="akt-photo">
+            <img src="Bilder/Umgebung /Radfahren.jpg" alt="Radfahren in der Eifel" />
+          </div>
+          <div class="akt-body">
+            <div class="akt-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><path d="M15 17.5H9M5.5 14 L3 8 L12 6 L19 8 L21 14"/></svg>
+            </div>
+            <p class="akt-name">Radfahren</p>
+          </div>
+        </div>
+
+        <!-- Schwimmen -->
+        <div class="akt-card fade-in fd1">
+          <div class="akt-photo">
+            <img src="Bilder/Umgebung /Schwimmen.jpg" alt="Schwimmen in der Eifel" />
+          </div>
+          <div class="akt-body">
+            <div class="akt-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M3 9 Q6 6 9 9 Q12 12 15 9 Q18 6 21 9"/><path d="M3 15 Q6 12 9 15 Q12 18 15 15 Q18 12 21 15"/></svg>
+            </div>
+            <p class="akt-name">Schwimmen</p>
+          </div>
+        </div>
+
+        <!-- Shopping -->
+        <div class="akt-card fade-in fd2">
+          <div class="akt-photo">
+            <img src="Bilder/Umgebung /clark-street-mercantile-qnKhZJPKFD8-unsplash.jpg" alt="Shopping" />
+          </div>
+          <div class="akt-body">
+            <div class="akt-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 2 L3 6 v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            </div>
+            <p class="akt-name">Shopping</p>
+          </div>
+        </div>
+
+        <!-- Wandern -->
+        <div class="akt-card fade-in fd3">
+          <div class="akt-photo">
+            <img src="Bilder/Umgebung /karina-s-S3V1wlGMAi4-unsplash.jpg" alt="Wandern in der Eifel" />
+          </div>
+          <div class="akt-body">
+            <div class="akt-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M3 17 L8 9 L13 14 L17 7 L21 17 Z"/></svg>
+            </div>
+            <p class="akt-name">Wandern</p>
+          </div>
+        </div>
+
+        <!-- Wintersport -->
+        <div class="akt-card fade-in fd4">
+          <div class="akt-photo">
+            <img src="Bilder/Umgebung /greg-rosenke-MJZnU_-zmuQ-unsplash.jpg" alt="Wintersport in der Eifel" />
+          </div>
+          <div class="akt-body">
+            <div class="akt-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M3 17 l4-8 3 4 3-6 3 4 3-6 2 4"/><path d="M12 3 L9 8 M15 5 L13 9"/></svg>
+            </div>
+            <p class="akt-name">Wintersport</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ORTE KARTE -->
+  <section class="section section--white">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <style>
+      #orte-map { width:100%; height:520px; border-radius:16px; overflow:hidden; box-shadow:0 8px 40px rgba(15,35,64,0.12); }
+      .leaflet-popup-content-wrapper { border-radius:12px; box-shadow:0 8px 32px rgba(15,35,64,0.18); border:1px solid #E4DACE; padding:0; overflow:hidden; }
+      .leaflet-popup-content { margin:0; }
+      .leaflet-popup-tip-container { display:none; }
+      .ort-popup { font-family:'Karla',sans-serif; min-width:180px; }
+      .ort-popup-label { font-size:0.65rem; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#9E9389; padding:10px 14px 4px; }
+      .ort-popup-name { font-family:'Playfair Display',serif; font-size:1.05rem; font-weight:700; color:#0F2340; padding:0 14px 4px; }
+      .ort-popup-addr { font-size:0.78rem; color:#6B6259; padding:0 14px 10px; }
+      .ort-popup-link { display:block; font-size:0.75rem; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; color:#fff; background:#0F2340; padding:9px 14px; text-decoration:none; transition:background 0.2s; }
+      .ort-popup-link:hover { background:#2A5490; }
+      .home-popup-badge { font-size:0.65rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#fff; background:#2A5490; padding:10px 14px 4px; }
+      .home-popup-name { font-family:'Playfair Display',serif; font-size:1.05rem; font-weight:700; color:#0F2340; padding:0 14px 10px; }
+    </style>
+    <div class="container">
+      <div class="section-header fade-in">
+        <span class="section-label">Karte</span>
+        <h2 class="section-title">Alle Orte auf <em>einen Blick</em></h2>
+        <p class="section-intro">Klicken Sie auf einen Marker, um Details zum Ort zu sehen.</p>
+      </div>
+      <div id="orte-map" class="fade-in"></div>
+    </div>
+  </section>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+  (function() {
+    const map = L.map('orte-map', { scrollWheelZoom: false, zoomControl: true }).setView([50.46, 6.55], 9);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap',
+      maxZoom: 18
+    }).addTo(map);
+
+    // Custom pin SVG factory
+    function makeIcon(color, size) {
+      size = size || [28, 38];
+      return L.divIcon({
+        className: '',
+        html: `<svg xmlns="http://www.w3.org/2000/svg" width="${size[0]}" height="${size[1]}" viewBox="0 0 28 38" style="filter:drop-shadow(0 3px 6px rgba(0,0,0,0.25))">
+          <path d="M14 0C6.268 0 0 6.268 0 14c0 9.1 14 24 14 24S28 23.1 28 14C28 6.268 21.732 0 14 0z" fill="${color}"/>
+          <circle cx="14" cy="14" r="5.5" fill="white"/>
+        </svg>`,
+        iconSize: size,
+        iconAnchor: [size[0]/2, size[1]],
+        popupAnchor: [0, -size[1]]
+      });
+    }
+
+    const homeIcon = makeIcon('#0F2340', [34, 46]);
+    const ortIcon  = makeIcon('#2A5490');
+
+    // Home marker
+    L.marker([50.3872, 6.5217], { icon: homeIcon })
+      .addTo(map)
+      .bindPopup(`<div class="ort-popup">
+        <div class="home-popup-badge">Ihre Unterkunft</div>
+        <div class="home-popup-name">Ferienwohnung EifelPanorama</div>
+        <div class="ort-popup-addr" style="padding-top:0;">Krombachweg 10 · 53949 Dahlem-Berk</div>
+      </div>`, { maxWidth: 240 });
+
+    // Orte
+    const orte = [
+      { name: 'Bad Münstereifel',    label: 'Altstadt · Shopping · Outlet',     addr: 'Bad Münstereifel, NRW',         lat: 50.5574, lng: 6.7657, url: 'https://www.bad-muenstereifel.de/tourismus-freizeit' },
+      { name: 'Dahlemer Binz',       label: 'Kartbahn · Motorsport · Spaß',     addr: 'Dahlem-Kronenburg, Eifel',      lat: 50.3780, lng: 6.5510, url: 'https://www.dahlemer-binz.de' },
+      { name: 'Hohes Venn',          label: 'Naturpark · Moor · Wandern',       addr: 'Grenzgebiet Belgien/Deutschland',lat: 50.5020, lng: 6.1070, url: 'https://www.naturpark-eifel.de/de/landschaften/hohes-venn/' },
+      { name: 'Kronenburger See',    label: 'See · Baden · Erholung',           addr: 'Kronenburg, 53949 Dahlem',      lat: 50.2647, lng: 6.4133, url: 'https://www.kronenburger-see.de' },
+      { name: 'Monschau',            label: 'Altstadt · Kultur · Geschichte',   addr: 'Monschau, Nordeifel',           lat: 50.5577, lng: 6.2420, url: 'https://www.monschau.de' },
+      { name: 'Nationalpark Eifel',  label: 'Nationalpark · Natur · Wildnis',   addr: 'Schleiden, Eifel',              lat: 50.5220, lng: 6.4170, url: 'https://www.nationalpark-eifel.de' },
+      { name: 'Nürburgring',         label: 'Motorsport · Adrenalin · Erlebnis',addr: 'Nürburg, Eifel',                lat: 50.3356, lng: 6.9475, url: 'https://www.nuerburgring.de' },
+      { name: 'Phantasialand',       label: 'Freizeitpark · Spaß · Familie',    addr: 'Brühl, bei Köln',               lat: 50.7990, lng: 6.8790, url: 'https://www.phantasialand.de' },
+      { name: 'Skigebiet Weißer Stein', label: 'Ski · Winter · Sport',          addr: 'Hellenthal, Eifel',             lat: 50.3640, lng: 6.4330, url: 'https://www.eifel.info/pois/skigebiet-weisser-stein' },
+    ];
+
+    orte.forEach(o => {
+      L.marker([o.lat, o.lng], { icon: ortIcon })
+        .addTo(map)
+        .bindPopup(`<div class="ort-popup">
+          <div class="ort-popup-label">${o.label}</div>
+          <div class="ort-popup-name">${o.name}</div>
+          <div class="ort-popup-addr">${o.addr}</div>
+          <a class="ort-popup-link" href="${o.url}" target="_blank" rel="noopener">Webseite besuchen →</a>
+        </div>`, { maxWidth: 240 });
+    });
+  })();
+  </script>
+
+  <!-- ANFAHRT -->
+  <section class="section section--cream-dark">
+    <div class="container">
+      <div class="section-header fade-in">
+        <span class="section-label">Anfahrt</span>
+        <h2 class="section-title">So finden Sie <em>uns</em></h2>
+        <p class="section-intro">Gut erreichbar aus dem Rheinland, Köln, Frankfurt und Luxemburg.</p>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:3rem; align-items:start;">
+        <div class="fade-in">
+          <div style="margin-bottom:1.5rem;">
+            <p style="font-size:0.72rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--blue-light);margin-bottom:0.4rem;">Adresse</p>
+            <p style="color:var(--ink);font-weight:500;">Krombachweg 10<br/>53949 Dahlem-Berk, Eifel</p>
+          </div>
+          <div style="margin-bottom:1.5rem;">
+            <p style="font-size:0.72rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--blue-light);margin-bottom:0.5rem;">Entfernungen</p>
+            <div style="display:flex;flex-direction:column;gap:0.4rem;font-size:0.9rem;color:var(--stone);">
+              <span>Köln → 70 km (55 min)</span>
+              <span>Frankfurt → 190 km (2:00 h)</span>
+              <span>Luxemburg → 100 km (1:10 h)</span>
+              <span>Koblenz → 80 km (1:00 h)</span>
+            </div>
+          </div>
+          <a href="kontakt.html" class="btn btn-outline">Fragen zur Anreise</a>
+        </div>
+        <div style="border-radius:12px;overflow:hidden;height:300px;position:relative;" class="fade-in fd1">
+          <iframe src="https://www.google.com/maps/d/embed?mid=1kaIUzn6gtpYfrlLHMJXmqTMOQnN4Fa8&ehbc=2E312F&noprof=1" width="100%" height="100%" style="border:0;display:block;" allowfullscreen loading="lazy"></iframe>
+          <div style="position:absolute;top:52px;right:0.75rem;background:white;border-radius:8px;padding:0.6rem 0.9rem;box-shadow:0 2px 12px rgba(0,0,0,0.15);display:flex;align-items:center;gap:0.6rem;font-size:0.82rem;pointer-events:none;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0F2340" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span style="color:#0F2340;font-weight:600;line-height:1.3;">Krombachweg 10<br/><span style="font-weight:400;color:#666;">53949 Dahlem-Berk</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <p class="footer-logo">Eifel<em style="font-style:italic">Panorama</em></p>
+  <ul class="footer-links">
+    <li><a href="Gallerie.html">Galerie</a></li>
+    <li><a href="umgebung.html">Umgebung</a></li>
+    <li><a href="ueber-uns.html">Über uns</a></li>
+    <li><a href="buchung.html">Buchen</a></li>
+    <li><a href="kontakt.html">Kontakt</a></li>
+    <li><a href="impressum.html">Impressum</a></li>
+    <li><a href="datenschutz.html">Datenschutz</a></li>
+    <li><a href="admin.html" style="opacity:0.4;font-size:0.8em;">Login</a></li>
+  </ul>
+  <div style="position:relative;text-align:center;">
+    <p class="footer-copy" style="margin:0;">© Ferienwohnung EifelPanorama · Manfred & Marita Bungartz</p>
+    <a href="mailto:luca.bungartz@gmail.com" title="luca.bungartz@gmail.com" style="position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:0.75rem;color:rgba(255,255,255,0.35);text-decoration:none;display:flex;align-items:center;gap:0.4rem;transition:color 0.2s;" onmouseover="this.style.color='rgba(255,255,255,0.7)'" onmouseout="this.style.color='rgba(255,255,255,0.35)'">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      Built by Luca Bungartz
+    </a>
+  </div>
+</footer>
+
+<script>
+  const obs = new IntersectionObserver(e => e.forEach(x => { if(x.isIntersecting){x.target.classList.add('visible');obs.unobserve(x.target);} }), {threshold:0.08});
+  document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+
+  /* Umgebung Hero Slideshow */
+  (function() {
+    var slides = document.querySelectorAll('#page-hero .page-hero-slide');
+    if (slides.length < 2) return;
+    var cur = 0;
+    setInterval(function() {
+      slides[cur].classList.remove('active');
+      cur = (cur + 1) % slides.length;
+      slides[cur].classList.add('active');
+    }, 4000);
+  })();
+</script>
+</body>
+</html>

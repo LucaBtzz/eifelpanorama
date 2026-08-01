@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin -- EifelPanorama</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --cream: #FAF7F2; --cream-dark: #F2EDE3; --sand: #E4DACE;
+      --blue: #1B3F6B; --blue-light: #2A5490; --blue-dark: #0F2340;
+      --stone: #6B6259; --stone-light: #9E9389; --ink: #1A1714; --white: #FFFFFF;
+      --green: #2d6a30; --green-bg: #edf6ee; --green-border: #a8d5ab;
+      --red: #a8302a; --red-bg: #fdecea; --red-border: #f5c6c2;
+      --orange: #b05a10; --orange-bg: #fef3e8; --orange-border: #f5c89a;
+    }
+    body { font-family: 'Karla', sans-serif; background: #0F1923; color: var(--ink); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3 { font-family: 'Playfair Display', serif; }
+    #login-view { min-height: 100svh; display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg, #0F1923 0%, #1a2d42 100%); }
+    .login-card { background: var(--white); border-radius: 20px; padding: 3rem 2.5rem; width: 100%; max-width: 400px; box-shadow: 0 24px 64px rgba(0,0,0,0.4); }
+    .login-logo { font-size: 1.1rem; font-weight: 600; color: var(--blue-dark); margin-bottom: 0.25rem; }
+    .login-logo em { font-style: italic; }
+    .login-card h2 { font-size: 1.6rem; color: var(--blue-dark); margin-bottom: 0.4rem; }
+    .login-card p { font-size: 0.85rem; color: var(--stone); margin-bottom: 2rem; }
+    .login-group { margin-bottom: 1rem; }
+    .login-group label { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--stone); margin-bottom: 0.4rem; }
+    .login-group input { width: 100%; padding: 0.8rem 1rem; border: 1.5px solid var(--sand); border-radius: 8px; font-family: 'Karla', sans-serif; font-size: 0.95rem; outline: none; transition: border-color 0.2s; background: var(--cream-dark); }
+    .login-group input:focus { border-color: var(--blue-dark); background: var(--white); }
+    .login-btn { width: 100%; padding: 0.85rem; background: var(--blue-dark); color: var(--white); border: none; border-radius: 50px; font-family: 'Karla', sans-serif; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; margin-top: 0.5rem; transition: background 0.2s; }
+    .login-btn:hover { background: var(--blue-light); }
+    .login-error { display: none; margin-top: 0.75rem; padding: 0.75rem 1rem; background: var(--red-bg); border: 1px solid var(--red-border); border-radius: 8px; color: var(--red); font-size: 0.85rem; }
+    #admin-view { display: none; min-height: 100svh; background: #f4f1ec; }
+    .admin-nav { background: var(--blue-dark); height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 12px rgba(0,0,0,0.3); }
+    .admin-nav-logo { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 600; color: var(--cream); }
+    .admin-nav-logo em { font-style: italic; }
+    .admin-nav-right { display: flex; align-items: center; gap: 1rem; }
+    .admin-nav-right a { font-size: 0.78rem; color: rgba(255,255,255,0.5); text-decoration: none; text-transform: uppercase; letter-spacing: 0.06em; }
+    .admin-nav-right a:hover { color: var(--cream); }
+    .logout-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.7); padding: 0.35rem 0.9rem; border-radius: 50px; cursor: pointer; font-family: 'Karla', sans-serif; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; }
+    .logout-btn:hover { background: rgba(255,255,255,0.2); color: var(--white); }
+    .admin-main { padding: 2rem; max-width: 1300px; margin: 0 auto; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem; }
+    .stat-card { background: var(--white); border-radius: 12px; padding: 1.25rem 1.5rem; border: 1px solid var(--sand); }
+    .stat-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--stone-light); margin-bottom: 0.4rem; }
+    .stat-value { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 600; color: var(--blue-dark); line-height: 1; }
+    .stat-sub { font-size: 0.78rem; color: var(--stone); margin-top: 0.25rem; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem; }
+    .toolbar h2 { font-size: 1.3rem; color: var(--blue-dark); }
+    .toolbar-right { display: flex; gap: 0.75rem; align-items: center; }
+    .filter-select { padding: 0.5rem 0.85rem; border: 1.5px solid var(--sand); border-radius: 8px; font-family: 'Karla', sans-serif; font-size: 0.82rem; color: var(--ink); background: var(--white); outline: none; cursor: pointer; }
+    .add-btn { background: var(--blue-dark); color: var(--white); border: none; padding: 0.55rem 1.25rem; border-radius: 50px; font-family: 'Karla', sans-serif; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; }
+    .add-btn:hover { background: var(--blue-light); }
+    .bookings-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .booking-card { background: var(--white); border: 1px solid var(--sand); border-radius: 12px; padding: 1.25rem 1.5rem; display: grid; grid-template-columns: 2fr 1.5fr 1fr 1fr 1fr auto; align-items: center; gap: 1rem; }
+    .booking-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+    .booking-name { font-weight: 600; color: var(--blue-dark); font-size: 0.95rem; }
+    .booking-email { font-size: 0.8rem; color: var(--stone); }
+    .booking-dates { font-size: 0.88rem; font-weight: 500; }
+    .booking-nights { font-size: 0.78rem; color: var(--stone); }
+    .badge { display: inline-block; padding: 0.25rem 0.7rem; border-radius: 50px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+    .badge-pending   { background: #fff3cd; color: #856404; }
+    .badge-confirmed { background: #dbeafe; color: #1e40af; }
+    .badge-half      { background: var(--orange-bg); color: var(--orange); }
+    .badge-paid      { background: var(--green-bg); color: var(--green); }
+    .badge-cancelled { background: #f3f4f6; color: #6b7280; }
+    .cal-badge { display: inline-block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.2rem 0.55rem; border-radius: 50px; }
+    .cal-on  { background: var(--green-bg); color: var(--green); }
+    .cal-off { background: #f3f4f6; color: #9ca3af; }
+    .booking-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .abtn       { border-radius: 8px; padding: 0.35rem 0.65rem; font-family: 'Karla', sans-serif; font-size: 0.73rem; font-weight: 600; cursor: pointer; white-space: nowrap; border: 1px solid; }
+    .abtn-def   { background: var(--cream-dark); border-color: var(--sand); color: var(--blue-dark); }
+    .abtn-def:hover { background: var(--sand); }
+    .abtn-grn   { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+    .abtn-grn:hover { background: #c5e8c7; }
+    .abtn-red   { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+    .abtn-red:hover { background: #f9c9c5; }
+    .empty-state { text-align: center; padding: 4rem 2rem; color: var(--stone); }
+    .empty-state svg { margin: 0 auto 1rem; display: block; opacity: 0.3; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--white); border-radius: 16px; width: 100%; max-width: 560px; max-height: 90svh; overflow-y: auto; box-shadow: 0 24px 64px rgba(0,0,0,0.3); }
+    .modal-header { padding: 1.5rem 1.75rem 1rem; border-bottom: 1px solid var(--sand); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--white); z-index: 1; }
+    .modal-header h3 { font-size: 1.15rem; color: var(--blue-dark); }
+    .modal-close { background: none; border: none; cursor: pointer; color: var(--stone); font-size: 1.3rem; line-height: 1; padding: 0.25rem; }
+    .modal-body { padding: 1.5rem 1.75rem; }
+    .modal-footer { padding: 1rem 1.75rem 1.5rem; border-top: 1px solid var(--sand); display: flex; gap: 0.75rem; justify-content: flex-end; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--stone); margin-bottom: 0.4rem; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.7rem 0.9rem; border: 1.5px solid var(--sand); border-radius: 8px; font-family: 'Karla', sans-serif; font-size: 0.9rem; color: var(--ink); background: var(--cream-dark); outline: none; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--blue-dark); background: var(--white); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .toggle-row { display: flex; gap: 0.5rem; margin-top: 0.25rem; }
+    .tbtn { flex: 1; padding: 0.6rem 0.5rem; border-radius: 8px; border: 1.5px solid var(--sand); font-family: 'Karla', sans-serif; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-align: center; }
+    .tbtn-on  { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+    .tbtn-off { background: #f3f4f6; border-color: #d1d5db; color: #6b7280; }
+    .tbtn-neu { background: var(--cream-dark); border-color: var(--sand); color: var(--stone); }
+    .btn-primary { background: var(--blue-dark); color: var(--white); border: none; padding: 0.7rem 1.5rem; border-radius: 50px; font-family: 'Karla', sans-serif; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; }
+    .btn-primary:hover { background: var(--blue-light); }
+    .btn-secondary { background: var(--cream-dark); color: var(--ink); border: 1px solid var(--sand); padding: 0.7rem 1.5rem; border-radius: 50px; font-family: 'Karla', sans-serif; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; }
+    .btn-red { background: var(--red); color: var(--white); border: none; padding: 0.7rem 1.5rem; border-radius: 50px; font-family: 'Karla', sans-serif; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; }
+    .storno-box { background: var(--red-bg); border: 1px solid var(--red-border); border-radius: 10px; padding: 1.25rem; margin-top: 1rem; }
+    .storno-box h4 { font-size: 0.85rem; color: var(--red); margin-bottom: 0.75rem; font-family: 'Karla', sans-serif; font-weight: 700; text-transform: uppercase; }
+    .srow { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.4rem; }
+    .srow .sl { color: var(--stone); }
+    .srow .sv { font-weight: 600; }
+    .srow.total { border-top: 1px solid var(--red-border); margin-top: 0.5rem; padding-top: 0.5rem; }
+    .srow.total .sl, .srow.total .sv { color: var(--red); font-weight: 700; }
+    .drow { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.35rem; }
+    .drow .dl { color: var(--stone); }
+    .drow .dv { font-weight: 500; }
+    .dsec { margin-bottom: 1.25rem; }
+    .dsec h4 { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--stone-light); margin-bottom: 0.6rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--sand); }
+    #toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%); background: #1A1714; color: #fff; padding: 0.75rem 1.5rem; border-radius: 50px; font-size: 0.85rem; font-weight: 600; z-index: 999; box-shadow: 0 8px 24px rgba(0,0,0,0.3); transition: opacity 0.3s; opacity: 0; pointer-events: none; white-space: nowrap; }
+    @media (max-width: 900px) { .stats-grid { grid-template-columns: repeat(2,1fr); } .booking-card { grid-template-columns: 1fr; } .form-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div id="toast"></div>
+
+<div id="login-view">
+  <div class="login-card">
+    <p class="login-logo">Ferienwohnung Eifel<em>Panorama</em></p>
+    <h2>Admin Login</h2>
+    <p>Buchungsverwaltung &amp; Backend</p>
+    <form onsubmit="doLogin(event)">
+      <div class="login-group"><label>E-Mail</label><input type="email" id="login-email" required /></div>
+      <div class="login-group"><label>Passwort</label><input type="password" id="login-pw" required /></div>
+      <button type="submit" class="login-btn">Einloggen</button>
+      <div class="login-error" id="login-error">E-Mail oder Passwort falsch.</div>
+    </form>
+  </div>
+</div>
+
+<div id="admin-view">
+  <nav class="admin-nav">
+    <span class="admin-nav-logo">Eifel<em>Panorama</em> &mdash; Admin</span>
+    <div class="admin-nav-right">
+      <a href="index.html" target="_blank">Webseite</a>
+      <button class="logout-btn" onclick="doLogout()">Ausloggen</button>
+    </div>
+  </nav>
+  <main class="admin-main">
+    <div class="stats-grid" id="stats-grid"></div>
+    <div class="toolbar">
+      <h2>Buchungsanfragen</h2>
+      <div class="toolbar-right">
+        <select class="filter-select" id="filter-select" onchange="renderBookings()">
+          <option value="all">Alle</option>
+          <option value="pending">Ausstehend</option>
+          <option value="confirmed">Bestaetigt</option>
+          <option value="half">50% bezahlt</option>
+          <option value="paid">Vollst. bezahlt</option>
+          <option value="cancelled">Storniert</option>
+        </select>
+        <button class="add-btn" onclick="exportBookings()" style="background:var(--stone);border-color:var(--stone);">↓ Export</button>
+        <label class="add-btn" style="background:var(--stone);border-color:var(--stone);cursor:pointer;">↑ Import<input type="file" accept=".json" style="display:none" onchange="importBookings(event)"></label>
+        <button class="add-btn" onclick="openAddModal()">+ Neue Buchung</button>
+      </div>
+    </div>
+    <div class="bookings-list" id="bookings-list"></div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="modal-edit">
+  <div class="modal">
+    <div class="modal-header"><h3 id="modal-title">Neue Buchung</h3><button class="modal-close" onclick="closeModal('modal-edit')">&#215;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id" />
+      <div class="form-row">
+        <div class="form-group"><label>Vorname</label><input type="text" id="edit-vorname" /></div>
+        <div class="form-group"><label>Nachname</label><input type="text" id="edit-nachname" /></div>
+      </div>
+      <div class="form-group"><label>E-Mail</label><input type="email" id="edit-email" /></div>
+      <div class="form-group"><label>Telefon</label><input type="tel" id="edit-telefon" /></div>
+      <div class="form-row">
+        <div class="form-group"><label>Anreise</label><input type="date" id="edit-anreise" /></div>
+        <div class="form-group"><label>Abreise</label><input type="date" id="edit-abreise" /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Personen</label>
+          <select id="edit-personen"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select>
+        </div>
+        <div class="form-group"><label>Zahlungsstatus</label>
+          <select id="edit-status">
+            <option value="pending">Ausstehend</option>
+            <option value="confirmed">Bestaetigt</option>
+            <option value="half">50% bezahlt</option>
+            <option value="paid">Vollst. bezahlt</option>
+            <option value="cancelled">Storniert</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Gesamtbetrag (Euro)</label><input type="number" id="edit-betrag" min="0" /></div>
+      <div class="form-group">
+        <label>Im Buchungskalender anzeigen?</label>
+        <div class="toggle-row">
+          <button type="button" id="cal-btn-yes" class="tbtn tbtn-neu" onclick="setCalBlock(true)">Ja &mdash; Als belegt anzeigen</button>
+          <button type="button" id="cal-btn-no"  class="tbtn tbtn-off" onclick="setCalBlock(false)">Nein &mdash; Nicht im Kalender</button>
+        </div>
+      </div>
+      <div class="form-group"><label>Anmerkungen</label><textarea id="edit-notiz" rows="3"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modal-edit')">Abbrechen</button>
+      <button class="btn-primary" onclick="saveBooking()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-detail">
+  <div class="modal">
+    <div class="modal-header"><h3 id="detail-title">Details</h3><button class="modal-close" onclick="closeModal('modal-detail')">&#215;</button></div>
+    <div class="modal-body" id="detail-body"></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modal-detail')">Schliessen</button>
+      <button class="btn-primary" id="detail-edit-btn">Bearbeiten</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-cancel">
+  <div class="modal">
+    <div class="modal-header"><h3>Stornierung</h3><button class="modal-close" onclick="closeModal('modal-cancel')">&#215;</button></div>
+    <div class="modal-body" id="cancel-body"></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modal-cancel')">Abbrechen</button>
+      <button class="btn-red" id="cancel-confirm-btn">Stornierung bestaetigen</button>
+    </div>
+  </div>
+</div>
+
+<!-- E-Mail Draft Modal -->
+<div class="modal-overlay" id="modal-email">
+  <div class="modal-box" style="max-width:640px">
+    <div class="modal-header">
+      <h3>E-Mail an Gast</h3>
+      <button class="modal-close" onclick="closeModal('modal-email')">&#215;</button>
+    </div>
+    <div style="padding:1.5rem">
+      <div style="display:flex;gap:0.75rem;margin-bottom:1rem;align-items:center;flex-wrap:wrap">
+        <div style="flex:1;min-width:200px">
+          <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--stone);margin-bottom:0.3rem">An</div>
+          <div id="email-to" style="font-size:0.9rem;color:var(--blue-dark);font-weight:500"></div>
+        </div>
+        <button onclick="sendEmailDraft()" style="background:var(--blue-dark);color:#fff;border:none;border-radius:50px;padding:0.6rem 1.4rem;font-family:'Karla',sans-serif;font-size:0.82rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;white-space:nowrap">✉ E-Mail öffnen</button>
+        <button onclick="copyEmailDraft()" style="background:var(--cream-dark);color:var(--blue-dark);border:1px solid var(--sand);border-radius:50px;padding:0.6rem 1.4rem;font-family:'Karla',sans-serif;font-size:0.82rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;white-space:nowrap">Kopieren</button>
+      </div>
+      <textarea id="email-draft-text" style="width:100%;min-height:420px;padding:1rem;border:1.5px solid var(--sand);border-radius:10px;font-family:'Karla',sans-serif;font-size:0.85rem;line-height:1.7;resize:vertical;background:var(--cream);color:var(--ink);outline:none"></textarea>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── Supabase ── */
+const _sb = window.supabase.createClient(
+  'https://jevalpfvfenakxssgpoe.supabase.co',
+  'sb_publishable_S7ehwuhKcxxpO4xSUAHScw_KOHBR7f7'
+);
+
+function rowToB(r) {
+  return {
+    id: r.id, vorname: r.vorname, nachname: r.nachname,
+    email: r.email, telefon: r.telefon,
+    anreise: r.anreise, abreise: r.abreise,
+    personen: r.personen, nachricht: r.nachricht,
+    status: r.status || 'pending',
+    calendarBlock: r.calendar_block || false,
+    betrag: r.betrag, notiz: r.notiz,
+    eingegangen: r.eingegangen, updated: r.updated
+  };
+}
+function bToRow(b) {
+  return {
+    id: b.id, vorname: b.vorname || '', nachname: b.nachname || '',
+    email: b.email || '', telefon: b.telefon || '',
+    anreise: b.anreise || null, abreise: b.abreise || null,
+    personen: parseInt(b.personen) || 2,
+    nachricht: b.nachricht || null, status: b.status || 'pending',
+    calendar_block: b.calendarBlock || false,
+    betrag: (b.betrag !== '' && b.betrag != null) ? parseFloat(b.betrag) : null,
+    notiz: b.notiz || null, updated: new Date().toISOString()
+  };
+}
+
+async function doLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('login-email').value.trim();
+  const pw    = document.getElementById('login-pw').value;
+  const btn   = document.querySelector('.login-btn');
+  btn.textContent = 'Wird angemeldet…'; btn.disabled = true;
+  const { error } = await _sb.auth.signInWithPassword({ email, password: pw });
+  if (error) {
+    document.getElementById('login-error').style.display = 'block';
+    btn.textContent = 'EINLOGGEN'; btn.disabled = false;
+  } else {
+    showAdmin();
+  }
+}
+async function doLogout() {
+  await _sb.auth.signOut();
+  document.getElementById('admin-view').style.display = 'none';
+  document.getElementById('login-view').style.display = 'flex';
+}
+function showAdmin() {
+  document.getElementById('login-view').style.display = 'none';
+  document.getElementById('admin-view').style.display = 'block';
+  renderStats(); renderBookings();
+}
+
+async function getBookings() {
+  const { data, error } = await _sb.from('bookings').select('*').order('anreise', { ascending: true });
+  if (error) { console.error('getBookings:', error.message); return []; }
+  return (data || []).map(rowToB);
+}
+
+async function renderStats() {
+  const b = await getBookings();
+  let total = b.length, pending = 0, paid = 0, revenue = 0;
+  b.forEach(x => {
+    if (x.status === 'pending') pending++;
+    if (x.status === 'paid') paid++;
+    const betrag = parseFloat(x.betrag) || 0;
+    if (x.status === 'confirmed' || x.status === 'half' || x.status === 'paid') {
+      revenue += betrag; // voller Betrag
+    } else if (x.status === 'cancelled' && betrag > 0) {
+      // Berechne was behalten wurde anhand des Stornierungsdatums
+      const cancelDate = x.updated ? new Date(x.updated) : new Date();
+      const daysAtCancel = x.anreise ? Math.ceil((new Date(x.anreise) - cancelDate) / 86400000) : 0;
+      let erstPct = 0;
+      if (daysAtCancel > 30) erstPct = 100; else if (daysAtCancel > 14) erstPct = 70;
+      revenue += betrag * (1 - erstPct / 100); // behalten
+    }
+  });
+  document.getElementById('stats-grid').innerHTML =
+    `<div class="stat-card"><div class="stat-label">Anfragen gesamt</div><div class="stat-value">${total}</div><div class="stat-sub">alle Buchungen</div></div>
+     <div class="stat-card"><div class="stat-label">Ausstehend</div><div class="stat-value">${pending}</div><div class="stat-sub">warten auf Bestaetigung</div></div>
+     <div class="stat-card"><div class="stat-label">Vollst. bezahlt</div><div class="stat-value">${paid}</div><div class="stat-sub">abgeschlossen</div></div>
+     <div class="stat-card"><div class="stat-label">Einnahmen</div><div class="stat-value">${revenue.toLocaleString('de-DE')} &euro;</div><div class="stat-sub">tatsächlich eingegangen</div></div>`;
+}
+
+const BS = {
+  pending:   { label: 'Ausstehend',      cls: 'badge-pending'   },
+  confirmed: { label: 'Bestaetigt',      cls: 'badge-confirmed' },
+  half:      { label: '50% bezahlt',     cls: 'badge-half'      },
+  paid:      { label: 'Vollst. bezahlt', cls: 'badge-paid'      },
+  cancelled: { label: 'Storniert',       cls: 'badge-cancelled' }
+};
+
+async function renderBookings() {
+  const el = document.getElementById('bookings-list');
+  el.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--stone)">Lädt…</div>';
+  const filter = document.getElementById('filter-select').value;
+  let list = await getBookings();
+  if (filter !== 'all') list = list.filter(b => b.status === filter);
+  if (!list.length) {
+    el.innerHTML = '<div class="empty-state"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><p>Keine Buchungen vorhanden.</p></div>';
+    return;
+  }
+  el.innerHTML = list.map(b => {
+    const s = BS[b.status] || BS.pending;
+    const nights = nightCount(b.anreise, b.abreise);
+    const calBadge = b.calendarBlock
+      ? '<span class="cal-badge cal-on">Kalender: an</span>'
+      : '<span class="cal-badge cal-off">Kalender: aus</span>';
+    const betragStr = b.betrag ? parseFloat(b.betrag).toLocaleString('de-DE') + ' &euro;' : '&mdash;';
+    let qbtns = '';
+    if (b.status === 'pending')   qbtns += `<button class="abtn abtn-grn" onclick="quickConfirm('${b.id}')">Bestaetigen</button>`;
+    if (b.status !== 'cancelled') qbtns += `<button class="abtn abtn-red" onclick="openCancelModal('${b.id}')">Stornieren</button>`;
+    qbtns += `<button class="abtn abtn-def" onclick="openDetail('${b.id}')">Details</button>`;
+    qbtns += `<button class="abtn abtn-def" onclick="openEmailDraft('${b.id}')">✉ E-Mail</button>`;
+    qbtns += `<button class="abtn abtn-def" onclick="openEditModal('${b.id}')">&#9998;</button>`;
+    qbtns += `<button class="abtn abtn-red" onclick="deleteBooking('${b.id}')">&times;</button>`;
+    return `<div class="booking-card">
+      <div><div class="booking-name">${esc(b.vorname)} ${esc(b.nachname)}</div><div class="booking-email">${esc(b.email)}</div></div>
+      <div><div class="booking-dates">${fmtDate(b.anreise)} &ndash; ${fmtDate(b.abreise)}</div><div class="booking-nights">${nights} Nacht${nights!==1?'e':''} &middot; ${b.personen||2} Person${b.personen>1?'en':''}</div></div>
+      <div><span class="badge ${s.cls}">${s.label}</span></div>
+      <div>${calBadge}</div>
+      <div style="font-size:0.88rem;font-weight:500">${betragStr}</div>
+      <div class="booking-actions">${qbtns}</div>
+    </div>`;
+  }).join('');
+}
+
+async function quickConfirm(id) {
+  const list = await getBookings();
+  const b = list.find(x => x.id === id);
+  if (!b) return;
+  const upd = { status: 'confirmed', updated: new Date().toISOString() };
+  // Preis automatisch berechnen falls noch nicht gesetzt
+  if (!b.betrag) {
+    const p = calcPrice(b.anreise, b.abreise, b.personen);
+    if (p) upd.betrag = p.total;
+  }
+  const { error } = await _sb.from('bookings').update(upd).eq('id', id);
+  if (error) { showToast('Fehler: ' + error.message); return; }
+  renderStats(); renderBookings();
+  openEditModal(id);
+  showToast('Buchung bestaetigt – Preis berechnet, Kalender-Einstellung bitte pruefen');
+}
+
+var _stornoCancelId = null, _stornoCalFree = true, _stornoBetrag = 0, _stornoErstPct = 0;
+
+async function openCancelModal(id) {
+  const list = await getBookings();
+  const b = list.find(x => x.id === id);
+  if (!b) return;
+  _stornoCancelId = id; _stornoCalFree = true;
+  const betrag = parseFloat(b.betrag) || 0; _stornoBetrag = betrag;
+  const daysUntil = b.anreise ? Math.ceil((new Date(b.anreise) - new Date()) / 86400000) : 0;
+  let erstPct = 0;
+  if (daysUntil > 30) erstPct = 100; else if (daysUntil > 14) erstPct = 70;
+  _stornoErstPct = erstPct;
+  const erst = betrag * erstPct / 100, behalten = betrag - erst;
+  const regel = daysUntil > 30 ? 'Mehr als 30 Tage &rarr; volle Erstattung'
+              : daysUntil > 14 ? '14–30 Tage &rarr; 70% Erstattung'
+                               : 'Weniger als 14 Tage &rarr; keine Erstattung';
+  document.getElementById('cancel-body').innerHTML =
+    `<div class="dsec"><h4>Buchung</h4>
+      <div class="drow"><span class="dl">Gast</span><span class="dv">${esc(b.vorname)} ${esc(b.nachname)}</span></div>
+      <div class="drow"><span class="dl">Zeitraum</span><span class="dv">${fmtDate(b.anreise)} &ndash; ${fmtDate(b.abreise)}</span></div>
+      <div class="drow"><span class="dl">Gesamtbetrag</span><span class="dv">${betrag.toLocaleString('de-DE')} &euro;</span></div>
+    </div>
+    <div class="storno-box"><h4>Stornierungsabrechnung</h4>
+      <div class="srow"><span class="sl">Tage bis Anreise</span><span class="sv">${Math.max(0,daysUntil)} Tage</span></div>
+      <div class="srow"><span class="sl">Regel</span><span class="sv">${regel}</span></div>
+      <div class="srow total"><span class="sl">Rueckerstattung an Gast</span><span class="sv">${erst.toLocaleString('de-DE')} &euro; (${erstPct}%)</span></div>
+      <div class="srow"><span class="sl">Gebuehr (behalten)</span><span class="sv">${behalten.toLocaleString('de-DE')} &euro;</span></div>
+    </div>
+    <div style="margin-top:1.25rem"><div class="form-group"><label>Kalender-Sperre aufheben?</label>
+      <div class="toggle-row">
+        <button type="button" id="sc-yes" class="tbtn tbtn-on"  onclick="stornoCalToggle(true)">Ja &mdash; Termin freigeben</button>
+        <button type="button" id="sc-no"  class="tbtn tbtn-neu" onclick="stornoCalToggle(false)">Nein &mdash; Gesperrt lassen</button>
+      </div>
+    </div></div>`;
+  document.getElementById('modal-cancel').classList.add('open');
+}
+
+function stornoCalToggle(free) {
+  _stornoCalFree = free;
+  document.getElementById('sc-yes').className = 'tbtn ' + (free ? 'tbtn-on' : 'tbtn-neu');
+  document.getElementById('sc-no').className  = 'tbtn ' + (free ? 'tbtn-neu': 'tbtn-off');
+}
+
+document.getElementById('cancel-confirm-btn').addEventListener('click', async function() {
+  const upd = { status: 'cancelled', updated: new Date().toISOString() };
+  if (_stornoCalFree) upd.calendar_block = false;
+  const { error } = await _sb.from('bookings').update(upd).eq('id', _stornoCancelId);
+  if (error) { showToast('Fehler: ' + error.message); return; }
+  const erst = _stornoBetrag * _stornoErstPct / 100;
+  closeModal('modal-cancel');
+  renderStats(); renderBookings();
+  showToast('Storniert – Rueckerstattung: ' + erst.toLocaleString('de-DE') + ' Euro (' + _stornoErstPct + '%)');
+});
+
+async function openDetail(id) {
+  const list = await getBookings();
+  const b = list.find(x => x.id === id);
+  if (!b) return;
+  const s = BS[b.status] || BS.pending;
+  const nights = nightCount(b.anreise, b.abreise);
+  const betrag = parseFloat(b.betrag) || 0;
+  const calStr = b.calendarBlock ? '<span class="cal-badge cal-on">Im Kalender sichtbar</span>' : '<span class="cal-badge cal-off">Nicht im Kalender</span>';
+  let stornoHtml = '';
+  if (b.status === 'cancelled' && b.anreise) {
+    const d2 = Math.ceil((new Date(b.anreise) - new Date()) / 86400000);
+    let ep2 = 0; if (d2 > 30) ep2 = 100; else if (d2 > 14) ep2 = 70;
+    const e2 = betrag * ep2 / 100;
+    stornoHtml = `<div class="storno-box"><h4>Stornierungsabrechnung</h4>
+      <div class="srow"><span class="sl">Tage bis Anreise</span><span class="sv">${Math.max(0,d2)} Tage</span></div>
+      <div class="srow"><span class="sl">Erstattungssatz</span><span class="sv">${ep2}%</span></div>
+      <div class="srow total"><span class="sl">Rueckerstattung</span><span class="sv">${e2.toLocaleString('de-DE')} &euro;</span></div>
+    </div>`;
+  }
+  document.getElementById('detail-title').textContent = b.vorname + ' ' + b.nachname;
+  document.getElementById('detail-body').innerHTML =
+    `<div class="dsec"><h4>Gast</h4>
+      <div class="drow"><span class="dl">Name</span><span class="dv">${esc(b.vorname)} ${esc(b.nachname)}</span></div>
+      <div class="drow"><span class="dl">E-Mail</span><span class="dv"><a href="mailto:${esc(b.email)}" style="color:var(--blue-light)">${esc(b.email)}</a></span></div>
+      ${b.telefon ? `<div class="drow"><span class="dl">Telefon</span><span class="dv"><a href="tel:${esc(b.telefon)}" style="color:var(--blue-light)">${esc(b.telefon)}</a></span></div>` : ''}
+    </div>
+    <div class="dsec"><h4>Aufenthalt</h4>
+      <div class="drow"><span class="dl">Anreise</span><span class="dv">${fmtDate(b.anreise)}</span></div>
+      <div class="drow"><span class="dl">Abreise</span><span class="dv">${fmtDate(b.abreise)}</span></div>
+      <div class="drow"><span class="dl">Naechte</span><span class="dv">${nights}</span></div>
+      <div class="drow"><span class="dl">Personen</span><span class="dv">${b.personen||2}</span></div>
+    </div>
+    <div class="dsec"><h4>Zahlung &amp; Kalender</h4>
+      <div class="drow"><span class="dl">Status</span><span class="dv"><span class="badge ${s.cls}">${s.label}</span></span></div>
+      <div class="drow"><span class="dl">Gesamtbetrag</span><span class="dv">${betrag ? betrag.toLocaleString('de-DE')+' &euro;' : '&mdash;'}</span></div>
+
+      <div class="drow"><span class="dl">Kalender</span><span class="dv">${calStr}</span></div>
+    </div>
+    ${b.notiz ? `<div class="dsec"><h4>Notizen</h4><p style="font-size:0.88rem;color:var(--stone);line-height:1.6">${esc(b.notiz)}</p></div>` : ''}
+    ${stornoHtml}`;
+  document.getElementById('detail-edit-btn').onclick = function() { closeModal('modal-detail'); openEditModal(id); };
+  document.getElementById('modal-detail').classList.add('open');
+}
+
+var _calBlock = false;
+function setCalBlock(val) {
+  _calBlock = val;
+  document.getElementById('cal-btn-yes').className = 'tbtn ' + (val ? 'tbtn-on'  : 'tbtn-neu');
+  document.getElementById('cal-btn-no').className  = 'tbtn ' + (val ? 'tbtn-neu' : 'tbtn-off');
+}
+
+function openAddModal() {
+  document.getElementById('modal-title').textContent = 'Neue Buchung';
+  document.getElementById('edit-id').value = '';
+  ['vorname','nachname','email','telefon','notiz'].forEach(f => document.getElementById('edit-'+f).value = '');
+  document.getElementById('edit-anreise').value = '';
+  document.getElementById('edit-abreise').value = '';
+  document.getElementById('edit-personen').value = '2';
+  document.getElementById('edit-status').value = 'pending';
+  document.getElementById('edit-betrag').value = '';
+  setCalBlock(false);
+  document.getElementById('modal-edit').classList.add('open');
+}
+
+async function openEditModal(id) {
+  const list = await getBookings();
+  const b = list.find(x => x.id === id);
+  if (!b) return;
+  document.getElementById('modal-title').textContent = 'Buchung bearbeiten';
+  document.getElementById('edit-id').value       = id;
+  document.getElementById('edit-vorname').value  = b.vorname  || '';
+  document.getElementById('edit-nachname').value = b.nachname || '';
+  document.getElementById('edit-email').value    = b.email    || '';
+  document.getElementById('edit-telefon').value  = b.telefon  || '';
+  document.getElementById('edit-anreise').value  = b.anreise  || '';
+  document.getElementById('edit-abreise').value  = b.abreise  || '';
+  document.getElementById('edit-personen').value = b.personen || '2';
+  document.getElementById('edit-status').value   = b.status   || 'pending';
+  document.getElementById('edit-betrag').value   = b.betrag   || '';
+  document.getElementById('edit-notiz').value    = b.notiz    || '';
+  setCalBlock(b.calendarBlock || false);
+  document.getElementById('modal-edit').classList.add('open');
+}
+
+async function saveBooking() {
+  const id = document.getElementById('edit-id').value;
+  const entry = {
+    id:            id || ('EP' + Date.now()),
+    vorname:       document.getElementById('edit-vorname').value.trim(),
+    nachname:      document.getElementById('edit-nachname').value.trim(),
+    email:         document.getElementById('edit-email').value.trim(),
+    telefon:       document.getElementById('edit-telefon').value.trim(),
+    anreise:       document.getElementById('edit-anreise').value,
+    abreise:       document.getElementById('edit-abreise').value,
+    personen:      document.getElementById('edit-personen').value,
+    status:        document.getElementById('edit-status').value,
+    betrag:        document.getElementById('edit-betrag').value,
+    notiz:         document.getElementById('edit-notiz').value.trim(),
+    calendarBlock: _calBlock
+  };
+  if (!entry.vorname || !entry.email) { alert('Bitte Vorname und E-Mail ausfuellen.'); return; }
+  const { error } = await _sb.from('bookings').upsert(bToRow(entry));
+  if (error) { showToast('Fehler: ' + error.message); return; }
+  closeModal('modal-edit');
+  renderStats(); renderBookings();
+  showToast('Gespeichert');
+}
+
+async function deleteBooking(id) {
+  if (!confirm('Buchung wirklich loeschen?')) return;
+  const { error } = await _sb.from('bookings').delete().eq('id', id);
+  if (error) { showToast('Fehler: ' + error.message); return; }
+  renderStats(); renderBookings();
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerHTML = msg; t.style.opacity = '1';
+  clearTimeout(t._tmr);
+  t._tmr = setTimeout(() => { t.style.opacity = '0'; }, 3500);
+}
+function nightCount(a, b) {
+  if (!a || !b) return 0;
+  return Math.max(0, Math.round((new Date(b) - new Date(a)) / 86400000));
+}
+function fmtDate(str) {
+  if (!str) return '&mdash;';
+  const p = str.split('-'); return p[2]+'.'+p[1]+'.'+p[0];
+}
+function esc(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+});
+
+async function exportBookings() {
+  const list = await getBookings();
+  const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
+  const a = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(blob),
+    download: 'eifelpanorama-buchungen-' + new Date().toISOString().slice(0,10) + '.json'
+  });
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+async function importBookings(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const text = await file.text();
+  try {
+    const data = JSON.parse(text);
+    if (!Array.isArray(data)) throw new Error('Kein Array');
+    if (!confirm(data.length + ' Buchungen importieren? Bestehende mit gleicher ID werden überschrieben.')) return;
+    const rows = data.map(bToRow);
+    const { error } = await _sb.from('bookings').upsert(rows);
+    if (error) throw error;
+    alert(data.length + ' Buchungen importiert.');
+    renderStats(); renderBookings();
+  } catch(err) { alert('Fehler: ' + err.message); }
+  e.target.value = '';
+}
+
+/* ── Preisberechnung ── */
+function getEaster(y) {
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4;
+  const f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3);
+  const h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4;
+  const l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);
+  const mo=Math.floor((h+l-7*m+114)/31),dy=((h+l-7*m+114)%31)+1;
+  return new Date(y,mo-1,dy);
+}
+function isWeekendPrice(date) {
+  const dow=date.getDay();
+  if (dow===5||dow===6) return true;
+  const y=date.getFullYear(),m=date.getMonth()+1,d=date.getDate();
+  if(['1-1','5-1','10-3','11-1','12-25','12-26'].includes(m+'-'+d)) return true;
+  const e=getEaster(y),diff=Math.round((date.getTime()-e.getTime())/86400000);
+  if(diff===-2||diff===0||diff===1||diff===39||diff===49||diff===50||diff===60) return true;
+  if((m===12&&d>=23)||(m===1&&d<=2)) return true;
+  if(diff>=-6&&diff<=6) return true;
+  if(diff>=39&&diff<=41) return true;
+  if(diff>=48&&diff<=50) return true;
+  return false;
+}
+const SPECIAL_PRICES = {'2026-07-17':250,'2026-07-18':250,'2026-07-19':250};
+function calcPrice(anreise, abreise, personen) {
+  if (!anreise||!abreise) return null;
+  const start=new Date(anreise),end=new Date(abreise);
+  const nights=Math.max(0,Math.round((end-start)/86400000));
+  if (!nights) return null;
+  const pers=parseInt(personen)||2, extraPers=Math.max(0,pers-2);
+  let wdNights=0,weNights=0,spNights=0,base=0;
+  for (let i=0;i<nights;i++) {
+    const d=new Date(start); d.setDate(d.getDate()+i);
+    const key=d.toISOString().slice(0,10);
+    if (SPECIAL_PRICES[key]) { spNights++; base+=SPECIAL_PRICES[key]; }
+    else if (isWeekendPrice(d)) { weNights++; base+=150; }
+    else { wdNights++; base+=120; }
+  }
+  const zuschlag=extraPers*nights*10;
+  const reinigung=50;
+  return { nights,pers,extraPers,wdNights,weNights,spNights,base,zuschlag,reinigung,total:base+zuschlag+reinigung };
+}
+
+/* ── E-Mail Draft ── */
+var _emailBookingId = null;
+async function openEmailDraft(id) {
+  const list = await getBookings();
+  const b = list.find(x=>x.id===id);
+  if (!b) return;
+  _emailBookingId = id;
+
+  const p = calcPrice(b.anreise, b.abreise, b.personen);
+  if (!p) { alert('Anreise/Abreise fehlen – bitte zuerst ergänzen.'); return; }
+
+  const { data: ibanRow } = await _sb.from('settings').select('value').eq('key','iban').single();
+  const iban = ibanRow ? ibanRow.value : '[IBAN nicht gefunden]';
+
+  const totalStr  = p.total.toLocaleString('de-DE');
+
+  const zahlDatum = new Date(); zahlDatum.setDate(zahlDatum.getDate()+3);
+  const zahlFmt   = zahlDatum.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+
+  const vwz = `EifelPanorama ${fmtDate(b.anreise).replace(/&ndash;/g,'-')} ${b.vorname} ${b.nachname}`;
+
+  let preisZeilen = '';
+  if (p.wdNights) preisZeilen += `  • ${p.wdNights} Nacht${p.wdNights!==1?'e':''} (Mo–Do & So-Nacht à 120 €): ${(p.wdNights*120).toLocaleString('de-DE')} €\n`;
+  if (p.weNights) preisZeilen += `  • ${p.weNights} Nacht${p.weNights!==1?'e':''} (Fr-/Sa-Nacht & Feiertage à 150 €): ${(p.weNights*150).toLocaleString('de-DE')} €\n`;
+  if (p.spNights) preisZeilen += `  • ${p.spNights} Nacht${p.spNights!==1?'e':''} (17.–19. Juli à 250 €): ${(p.spNights*250).toLocaleString('de-DE')} €\n`;
+  if (p.zuschlag) preisZeilen += `  • Personenzuschlag (${p.extraPers} weitere Pers. × ${p.nights} Nächte × 10 €): ${p.zuschlag.toLocaleString('de-DE')} €\n`;
+  preisZeilen += `  • Endreinigung: 50 €\n  ────────────────────────────\n  Gesamtbetrag: ${totalStr} €`;
+
+  const heute = new Date().toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+
+  const draft =
+`Betreff: Buchungsbestätigung EifelPanorama – ${fmtDate(b.anreise).replace(/&ndash;/g,'–')} bis ${fmtDate(b.abreise).replace(/&ndash;/g,'–')}
+
+Sehr geehrte/r Frau/Herr ${b.nachname},
+
+vielen Dank für Ihre Anfrage. Wir würden uns sehr freuen, Sie in unserer Ferienwohnung EifelPanorama schon bald willkommen zu heißen, und bestätigen hiermit gerne Ihre Buchung.
+
+Ihr Aufenthalt: ${fmtDate(b.anreise).replace(/&ndash;/g,'–')} bis ${fmtDate(b.abreise).replace(/&ndash;/g,'–')} (${p.nights} Nächte, ${p.pers} ${p.pers===1?'Person':'Personen'})
+
+────────────────────────────────────
+PREISAUFSTELLUNG
+────────────────────────────────────
+${preisZeilen}
+
+────────────────────────────────────
+ZAHLUNG: ${totalStr} €
+────────────────────────────────────
+Bitte begleichen Sie den Gesamtbetrag von ${totalStr} € bis zum ${zahlFmt}
+(3 Tage nach Bestätigung) per Banküberweisung oder PayPal:
+
+Überweisung (bitte Echtzeit-Überweisung verwenden):
+   Kontoinhaber:     Manfred Bungartz
+   IBAN:             ${iban}
+   Verwendungszweck: ${b.nachname} ${heute}
+
+PayPal: https://paypal.me/EifelPanorama/${p.total.toFixed(2)}
+
+────────────────────────────────────
+CHECK-IN & CHECK-OUT
+────────────────────────────────────
+• Check-in:  ab 15:00 Uhr
+• Check-out: bis 11:00 Uhr
+
+Etwa 1–2 Tage vor Ihrer Anreise erhalten Sie von uns eine separate E-Mail mit
+allen Details – Adresse, Schlüsselbox-Code sowie unsere Hausregeln.
+
+────────────────────────────────────
+STORNIERUNGSBEDINGUNGEN
+────────────────────────────────────
+• Bis 30 Tage vor Anreise:  kostenlose Stornierung
+• Bis 14 Tage vor Anreise:  70 % Rückerstattung (30 % Stornogebühr)
+• Unter 7 Tage vor Anreise: keine Rückerstattung möglich
+
+Bei einer gewünschten Stornierung kontaktieren Sie uns bitte per E-Mail:
+Ferienwohnung-Eifelpanorama@web.de
+
+────────────────────────────────────
+
+Wir freuen uns sehr auf Ihren Besuch und stehen bei Fragen jederzeit gerne zur Verfügung.
+
+Mit herzlichen Grüßen aus der Eifel,
+Marita & Manfred Bungartz
+Ferienwohnung EifelPanorama
+📞 +49 151 583 441 92
+✉  Ferienwohnung-Eifelpanorama@web.de`;
+
+  document.getElementById('email-to').textContent = b.email;
+  document.getElementById('email-draft-text').value = draft;
+  document.getElementById('modal-email').classList.add('open');
+}
+
+function sendEmailDraft() {
+  const text = document.getElementById('email-draft-text').value;
+  const to   = document.getElementById('email-to').textContent;
+  const lines = text.split('\n');
+  const subject = encodeURIComponent(lines[0].replace('Betreff: ',''));
+  const body    = encodeURIComponent(lines.slice(2).join('\n'));
+  window.open(`mailto:${to}?subject=${subject}&body=${body}`);
+}
+function copyEmailDraft() {
+  navigator.clipboard.writeText(document.getElementById('email-draft-text').value)
+    .then(() => showToast('E-Mail-Text kopiert!'));
+}
+
+/* Auto-login wenn Supabase-Session noch aktiv */
+(async () => {
+  const { data: { session } } = await _sb.auth.getSession();
+  if (session) showAdmin();
+})();
+</script>
+</body>
+</html>

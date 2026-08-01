@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kontakt — EifelPanorama</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .page-hero {
+      background: linear-gradient(160deg, #1E2128 0%, #252932 100%);
+      padding: 5rem 1.5rem 4rem;
+      text-align: center;
+    }
+    .page-hero .section-label { color: rgba(255,255,255,0.45); }
+    .page-hero .section-title { color: var(--cream); font-size: clamp(2.5rem,5vw,4rem); }
+    .page-hero p { color: rgba(255,255,255,0.55); max-width: 520px; margin: 0 auto; font-weight: 300; }
+
+    .kontakt-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+
+    .kontakt-info h2 {
+      font-size: clamp(1.8rem, 3vw, 2.4rem);
+      color: var(--blue-dark);
+      margin-bottom: 0.75rem;
+    }
+
+    .kontakt-info > p {
+      color: var(--stone);
+      line-height: 1.8;
+      margin-bottom: 2.5rem;
+    }
+
+    .kontakt-item {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      margin-bottom: 1.75rem;
+    }
+
+    .kontakt-icon {
+      width: 44px; height: 44px; min-width: 44px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--cream-dark) 0%, #dde8f5 100%);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--blue-light);
+    }
+
+    .kontakt-icon svg { width: 18px; height: 18px; }
+
+    .kontakt-label {
+      font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--stone-light);
+      margin-bottom: 0.2rem;
+    }
+
+    .kontakt-value { color: var(--ink); font-weight: 500; font-size: 0.95rem; }
+
+    .kontakt-form-card {
+      background: var(--white);
+      border: 1px solid var(--sand);
+      border-radius: 16px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.05);
+    }
+
+    .kontakt-form-card h3 {
+      font-size: 1.3rem;
+      color: var(--blue-dark);
+      margin-bottom: 0.4rem;
+    }
+
+    .kontakt-form-card > p {
+      font-size: 0.88rem;
+      color: var(--stone);
+      margin-bottom: 1.75rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .success-msg {
+      display: none;
+      background: #edf6ee;
+      border: 1px solid #a8d5ab;
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      margin-top: 1rem;
+      color: #2d6a30;
+      font-size: 0.92rem;
+    }
+
+    .hours-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+      font-size: 0.88rem;
+      margin-top: 0.5rem;
+    }
+
+    .hours-grid .day { color: var(--stone); }
+    .hours-grid .time { color: var(--ink); font-weight: 500; }
+
+    @media (max-width: 900px) {
+      .kontakt-layout { grid-template-columns: 1fr; gap: 3rem; }
+    }
+
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+      .kontakt-form-card { padding: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Ferienwohnung Eifel<em>Panorama</em></a>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="Gallerie.html">Galerie</a></li>
+    <li><a href="umgebung.html">Umgebung</a></li>
+    <li><a href="ueber-uns.html">Über uns</a></li>
+    <li><a href="kontakt.html" class="active">Kontakt</a></li>
+    <li><a href="buchung.html" class="nav-cta">Jetzt buchen</a></li>
+  </ul>
+  <button class="hamburger" aria-label="Menü" onclick="document.getElementById('nav-links').classList.toggle('open')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#0F2340" stroke-width="2" stroke-linecap="round" width="24" height="24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+</nav>
+
+<div class="page">
+
+  <div class="page-hero">
+    <div class="container">
+      <span class="section-label">Kontakt</span>
+      <h1 class="section-title" style="margin-bottom:1rem;">Wir freuen uns <em>von Ihnen zu hören</em></h1>
+      <p>Fragen zur Wohnung, zur Anreise oder zur Umgebung — wir antworten persönlich.</p>
+    </div>
+  </div>
+
+  <section class="section section--cream">
+    <svg class="deco-lines" aria-hidden="true" viewBox="0 0 1400 700" preserveAspectRatio="xMidYMid slice" stroke="currentColor" fill="none">
+      <!-- Circles -->
+      <circle cx="1280" cy="80"  r="350" stroke-width="1.5"/>
+      <circle cx="120"  cy="600" r="280" stroke-width="1.5"/>
+      <circle cx="600"  cy="400" r="420" stroke-width="1"/>
+      <circle cx="1050" cy="650" r="150" stroke-width="0.8"/>
+      <!-- Maar / Vulkansee – links oben -->
+      <g transform="translate(30, 30)" stroke-width="1.1">
+        <path d="M0,90 Q60,15 150,5 Q240,-5 300,90"/>
+        <ellipse cx="150" cy="96" rx="118" ry="30"/>
+        <ellipse cx="150" cy="96" rx="72"  ry="17" stroke-width="0.7"/>
+        <ellipse cx="150" cy="96" rx="32"  ry="8"  stroke-width="0.5"/>
+      </g>
+      <!-- Fachwerkhaus – rechts unten -->
+      <g transform="translate(1200, 480) scale(1.6)" stroke-width="1">
+        <rect x="0" y="45" width="90" height="70"/>
+        <path d="M-8,45 L45,5 L98,45"/>
+        <line x1="0"  y1="75" x2="90" y2="75"/>
+        <line x1="45" y1="45" x2="45" y2="115"/>
+        <line x1="0"  y1="45" x2="45" y2="75"/>
+        <line x1="90" y1="45" x2="45" y2="75"/>
+        <line x1="0"  y1="75" x2="45" y2="115"/>
+        <line x1="90" y1="75" x2="45" y2="115"/>
+        <rect x="8"  y="52" width="18" height="14"/>
+        <rect x="64" y="52" width="18" height="14"/>
+        <path d="M34,115 L34,90 Q45,82 56,90 L56,115"/>
+      </g>
+    </svg>
+    <div class="container">
+      <div class="kontakt-layout">
+
+        <div class="kontakt-info fade-in">
+          <span class="section-label">Direktkontakt</span>
+          <h2>Marita & Manfred <em>Bungartz</em></h2>
+          <p>Wir sind persönlich für Sie da. Bei Fragen aller Art schreiben Sie uns gerne eine kurze E-Mail an <strong>Ferienwohnung-Eifelpanorama@web.de</strong> — wir antworten schnell und persönlich.</p>
+
+          <div class="kontakt-item">
+            <div class="kontakt-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.43 12 19.79 19.79 0 0 1 1.39 3.35 2 2 0 0 1 3.36 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.44a16 16 0 0 0 6.63 6.63l1.72-.8a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+            </div>
+            <div>
+              <p class="kontakt-label">Telefon</p>
+              <p class="kontakt-value"><a href="tel:+4915158344192" style="color:inherit;text-decoration:none;">+49 151 583 441 92</a></p>
+            </div>
+          </div>
+
+          <div class="kontakt-item">
+            <div class="kontakt-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+              </svg>
+            </div>
+            <div>
+              <p class="kontakt-label">E-Mail</p>
+              <p class="kontakt-value">Ferienwohnung-Eifelpanorama@web.de</p>
+            </div>
+          </div>
+
+          <div class="kontakt-item">
+            <div class="kontakt-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+                <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+            </div>
+            <div>
+              <p class="kontakt-label">Adresse</p>
+              <p class="kontakt-value">Krombachweg 10<br/>53949 Dahlem-Berk, Eifel</p>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="kontakt-form-card fade-in fd2">
+          <h3>Nachricht senden</h3>
+          <p>Schreiben Sie uns direkt — wir melden uns so schnell wie möglich persönlich bei Ihnen.</p>
+
+          <div data-fs-success style="display:none;background:#edf6ee;border:1px solid #a8d5ab;border-radius:8px;padding:1.25rem 1.5rem;margin-bottom:1rem;color:#2d6a30;font-size:0.92rem;">
+            ✓ Ihre Nachricht ist angekommen! Wir melden uns so schnell wie möglich bei Ihnen.
+          </div>
+          <div data-fs-error style="display:none;background:#fdecea;border:1px solid #f5c6c2;border-radius:8px;padding:1rem 1.5rem;margin-bottom:1rem;color:#a8302a;font-size:0.88rem;"></div>
+
+          <form id="kontakt-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="vorname">Vorname *</label>
+                <input type="text" id="vorname" name="vorname" placeholder="Anna" required autocomplete="given-name" data-fs-field />
+              </div>
+              <div class="form-group">
+                <label for="nachname">Nachname *</label>
+                <input type="text" id="nachname" name="nachname" placeholder="Müller" required autocomplete="family-name" data-fs-field />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="email">E-Mail *</label>
+              <input type="email" id="email" name="email" placeholder="anna@email.de" required autocomplete="email" data-fs-field />
+              <span data-fs-error="email" style="font-size:0.8rem;color:#a8302a;margin-top:0.25rem;display:block;"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="betreff">Betreff</label>
+              <input type="text" id="betreff" name="betreff" placeholder="Frage zur Anreise" />
+            </div>
+
+            <div class="form-group">
+              <label for="nachricht">Nachricht *</label>
+              <textarea id="nachricht" name="nachricht" placeholder="Ihre Frage oder Anmerkung…" required data-fs-field></textarea>
+              <span data-fs-error="nachricht" style="font-size:0.8rem;color:#a8302a;margin-top:0.25rem;display:block;"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;" data-fs-submit-btn>
+              Nachricht senden
+            </button>
+          </form>
+
+          <script>
+            window.formspree = window.formspree || function () { (formspree.q = formspree.q || []).push(arguments); };
+            formspree('initForm', { formElement: '#kontakt-form', formId: 'meebvbew' });
+          </script>
+          <script src="https://unpkg.com/@formspree/ajax@1" defer></script>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <p class="footer-logo">Eifel<em style="font-style:italic">Panorama</em></p>
+  <ul class="footer-links">
+    <li><a href="Gallerie.html">Galerie</a></li>
+    <li><a href="umgebung.html">Umgebung</a></li>
+    <li><a href="ueber-uns.html">Über uns</a></li>
+    <li><a href="buchung.html">Buchen</a></li>
+    <li><a href="kontakt.html">Kontakt</a></li>
+    <li><a href="impressum.html">Impressum</a></li>
+    <li><a href="datenschutz.html">Datenschutz</a></li>
+    <li><a href="admin.html" style="opacity:0.4;font-size:0.8em;">Login</a></li>
+  </ul>
+  <div style="position:relative;text-align:center;">
+    <p class="footer-copy" style="margin:0;">© Ferienwohnung EifelPanorama · Manfred & Marita Bungartz</p>
+    <a href="mailto:luca.bungartz@gmail.com" title="luca.bungartz@gmail.com" style="position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:0.75rem;color:rgba(255,255,255,0.35);text-decoration:none;display:flex;align-items:center;gap:0.4rem;transition:color 0.2s;" onmouseover="this.style.color='rgba(255,255,255,0.7)'" onmouseout="this.style.color='rgba(255,255,255,0.35)'">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      Built by Luca Bungartz
+    </a>
+  </div>
+</footer>
+
+<script>
+  const obs = new IntersectionObserver(e => e.forEach(x => { if(x.isIntersecting){x.target.classList.add('visible');obs.unobserve(x.target);} }), {threshold:0.1});
+  document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
